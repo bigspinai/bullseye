@@ -1,0 +1,46 @@
+# Local setup and generated output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Local-only research inputs. Keep participant data outside this checkout.
+/private/
+/recordings/
+/participant-data/
+/personal-profiles/
+/benchmark-runs/
+# Lab downloads, including browser-renamed copies.
+bullseye-calibration*.json
+bullseye-direction*.json
+
+# Recovery sets belong outside this repository, including temporary branches.
+*.bundle
+*.tar.gz
+INVENTORY.json
+CONTENTS.sha256
+RECEIPT.sha256
+/restore.*/
+
+# Reviewed model files live in models/. Ignore stray checkpoints.
+*.onnx
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.task
+
+# Packed release archive
+/release/
+
+# Demos: written by examples/_demo-app/tools/prepare-assets.mjs (this checkout's SDK and model)
+/examples/_demo-app/public/bullseye/
+# Demos: screenshots from examples/_demo-app/tools/drive.mjs
+/examples/_demo-app/artifacts/

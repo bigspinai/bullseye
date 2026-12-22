@@ -1,0 +1,52 @@
+/* Load after jspsych.css. Light, calm and readable for setup, calibration and trials. */
+:root {
+  --example-bg: #f5f6f4;
+  --example-card: #ffffff;
+  --example-text: #1e2521;
+  --example-muted: #56605a;
+  --example-green: #5cad70;
+  --example-green-dark: #2f6b3f; /* text-safe contrast on light backgrounds */
+  --example-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* BullsEye's calibration and check screens read these two. */
+  --color-background-primary: var(--example-bg);
+  --color-text-primary: var(--example-text);
+  color-scheme: light;
+}
+
+html, body { margin: 0; min-height: 100%; background: var(--example-bg); color: var(--example-text); }
+body, .jspsych-display-element { font-family: var(--example-font); font-size: 20px; line-height: 1.55; }
+.jspsych-display-element { background: var(--example-bg); }
+h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 .6em; }
+h2 { font-size: 1.4rem; margin: 0 0 .5em; }
+a { color: var(--example-green-dark); }
+
+.example-page { max-width: 40rem; margin: 2rem auto; padding: 2rem 2.25rem; text-align: left;
+  background: var(--example-card); border-radius: 14px; border-top: 6px solid var(--example-green);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.example-note { color: var(--example-muted); font-size: .85rem; }
+
+.jspsych-btn { font: inherit; font-size: 1rem; padding: .65em 1.4em; margin: .4em; border-radius: 10px;
+  border: 2px solid #c9cfcb; background: var(--example-card); color: var(--example-text); }
+.jspsych-btn:hover { border-color: var(--example-green); background: #eef6f0; }
+.jspsych-btn.example-primary, .bullseye-retry-button { border-color: var(--example-green); background: var(--example-green); color: #0f1f14; font-weight: 600; }
+.jspsych-btn.example-primary:hover, .bullseye-retry-button:hover { background: #4f9d62; }
+.jspsych-btn:focus-visible, .example-stop:focus-visible, .bullseye-stop:focus-visible { outline: 3px solid var(--example-green-dark); outline-offset: 3px; }
+
+/* The jsPsych kit's Try again screen. */
+.bullseye-retry { max-width: 36rem; margin: 2rem auto; padding: 2rem 2.25rem; text-align: left;
+  background: var(--example-card); border-radius: 14px; border-top: 6px solid var(--example-green);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.bullseye-retry li { margin: .35em 0; }
+.bullseye-retry-count { color: var(--example-muted); font-size: .85rem; }
+
+.example-stop, .bullseye-stop { position: fixed; right: 12px; bottom: 12px; z-index: 2147483647; font: inherit; font-size: .8rem;
+  padding: .45em 1em; border-radius: 8px; border: 1px solid #b9c0bb; background: var(--example-card); color: var(--example-text); }
+/* Hidden before the camera starts, and during setup, which shows its own Stop button. */
+body:not([data-stage]) .example-stop, body[data-stage="intro"] .example-stop, body:has(.bullseye-stop) .example-stop { display: none; }
+
+.gaze-figure { margin: 1.5rem 0; }
+.gaze-frame { position: relative; margin: 0 auto; }
+.gaze-frame > :first-child { display: block; width: 100%; height: auto; }
+.gaze-frame svg, .gaze-frame img { display: block; width: 100%; height: auto; }
+.gaze-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gaze-figure figcaption { color: var(--example-muted); font-size: .85rem; text-align: center; margin-top: .5em; }

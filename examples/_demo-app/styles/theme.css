@@ -1,0 +1,160 @@
+/* Two looks. The light one follows examples/shared/theme.css, and is what a demo's own cards and
+   buttons get. The page's own screens override it with the dark green of bullseye.bigspin.ai. */
+:root {
+  --example-bg: #f5f6f4;
+  --example-card: #ffffff;
+  --example-text: #1e2521;
+  --example-muted: #56605a;
+  --example-green: #5cad70;
+  --example-green-dark: #2f6b3f; /* text-safe contrast on light backgrounds */
+  --example-line: #c9cfcb;
+  --example-line-small: #b9c0bb;
+  --example-hover: #eef6f0;
+  --example-primary-hover: #4f9d62;
+  --example-soft: #eceeeb;
+  --example-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* BullsEye's calibration and check screens read these two. They stay light: the screen lights
+     the face, and a darker one may affect tracking. */
+  --color-background-primary: #f5f6f4;
+  --color-text-primary: #1e2521;
+  --shell-bg: hsl(135 29% 11%);
+  color-scheme: light;
+}
+
+/* The page's own screens: the list, setup and message cards, the back button and the badge.
+   A demo's cards sit inside .stage, so they are not matched and stay light. */
+.page, #app > .card, .stage-back, .badge {
+  --example-bg: var(--shell-bg);
+  --example-card: var(--shell-bg);
+  --example-text: #f9f9f9;
+  --example-muted: rgb(249 249 249 / .75);
+  --example-green: hsl(124 76% 76%);
+  --example-green-dark: hsl(124 76% 76%);
+  --example-line: rgb(249 249 249 / .6);
+  --example-line-small: rgb(249 249 249 / .6);
+  --example-hover: hsl(135 30% 21%);
+  --example-primary-hover: hsl(125 76% 90%);
+  --example-soft: rgb(249 249 249 / .12);
+  --shell-line: rgb(249 249 249 / .16);
+  --shell-tint: hsl(124 76% 76% / .06);
+  color: var(--example-text);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; color: var(--example-text); }
+html { background: var(--shell-bg); }
+body { font-family: var(--example-font); font-size: 18px; line-height: 1.55; }
+h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 .4em; }
+h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 .4em; }
+p { margin: 0 0 .8em; }
+a { color: var(--example-green-dark); }
+code { font-size: .9em; background: var(--example-soft); padding: .1em .35em; border-radius: 5px; }
+
+.page { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.5rem 6rem; }
+.lede { color: var(--example-muted); max-width: 40rem; }
+.note { color: var(--example-muted); font-size: .85rem; }
+
+.card { background: var(--example-card); border-radius: 14px; border-top: 6px solid var(--example-green);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .08); padding: 1.5rem 1.75rem; }
+.card.narrow { max-width: 40rem; margin: 2rem auto; }
+
+.btn { font: inherit; font-size: 1rem; padding: .6em 1.3em; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--example-line); background: var(--example-card); color: var(--example-text); }
+a.btn { text-decoration: none; }
+.btn:hover { border-color: var(--example-green); background: var(--example-hover); }
+.btn.primary { border-color: var(--example-green); background: var(--example-green); color: #0f1f14; font-weight: 600; }
+.btn.primary:hover { background: var(--example-primary-hover); }
+.btn:focus-visible { outline: 3px solid var(--example-green-dark); outline-offset: 3px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.btn.small { font-size: .8rem; padding: .4em .9em; border-width: 1px; border-color: var(--example-line-small); border-radius: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+
+/* Shell screens */
+.page h1 { font-size: 2.5rem; line-height: 1.1; letter-spacing: -.03em; }
+/* Setup and message cards look like the calibration card of the site's Find the turkey demo. */
+html:has(#app > .card) { background: #0e1712; }
+#app > .card { --example-text: #f4f2ee; --example-muted: #b6c5ba; --example-card: #0e1712; --example-line: #345240;
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; width: min(620px, 90vw); max-width: none; max-height: 92vh; overflow-y: auto;
+  background: #14221a; border: 1px solid #23372b; border-radius: 18px; padding: 28px 32px; box-shadow: 0 24px 70px rgb(0 0 0 / .52);
+  font-size: 15px; color: var(--example-muted); }
+#app > .card h1 { font-family: Georgia, "Iowan Old Style", Palatino, serif; font-weight: 600; font-size: 27px; letter-spacing: -.015em; margin: 0 0 8px; color: var(--example-text); }
+#app > .card p { margin: 8px 0; }
+#app > .card .note { font-size: 13.5px; }
+#app > .card .row { gap: 10px; margin-top: 16px; }
+#app > .card .btn { font-size: 14.5px; padding: 10px 20px; border-width: 1px; border-radius: 999px; }
+#app > .card .btn.primary { color: #070e0a; font-weight: 700; }
+#app > .card .card-eyebrow { margin: 0 0 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #9888f9; }
+
+/* Camera check */
+.preview-row { display: grid; grid-template-columns: 188px 1fr; gap: 16px; align-items: center; margin: 14px 0 16px; padding: 12px;
+  background: #0e1712; border: 1px solid #23372b; border-radius: 14px; }
+.preview-box { position: relative; width: 188px; height: 118px; border-radius: 10px; overflow: hidden; background: #101013; border: 1px solid #345240; }
+.preview-box video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.preview-oval { position: absolute; left: 50%; top: 50%; width: 72px; height: 90px; transform: translate(-50%, -50%);
+  border: 1.5px dashed rgb(244 239 230 / .55); border-radius: 50%; }
+.checks { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.chk { display: flex; align-items: center; gap: 8px; }
+.chk .dot { width: 8px; height: 8px; border-radius: 50%; background: #345240; flex: none; }
+.chk.ok .dot { background: #93f099; }
+.chk.warn .dot { background: #9888f9; }
+.chk.bad .dot { background: #e86f51; }
+@media (max-width: 540px) { .preview-row { grid-template-columns: 1fr; } #app > .card { padding: 20px; } }
+.page a:focus-visible, #app > .card :is(a, .linklike, input):focus-visible { outline: 3px solid var(--example-green); outline-offset: 3px; }
+/* The dark band keeps the light ring visible over a demo's light picture. */
+.stage-back:focus-visible { box-shadow: 0 0 0 8px var(--shell-bg); }
+.badge .btn:focus-visible { outline-width: 2px; outline-offset: 1px; }
+
+/* Demo list */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.1rem; margin-top: 1.5rem; }
+.demo-card { display: flex; flex-direction: column; gap: .3rem; text-decoration: none; color: inherit;
+  background: var(--shell-tint); border-radius: 14px; padding: 1.2rem 1.3rem 1.3rem; border: 1px solid var(--shell-line); }
+a.demo-card:hover, a.demo-card:focus-visible { border-color: var(--example-green); }
+.demo-card.later { opacity: .6; }
+.demo-card .tag { align-self: flex-start; font-size: .72rem; letter-spacing: .03em; text-transform: uppercase;
+  color: var(--example-green); background: hsl(124 76% 76% / .12); border-radius: 99px; padding: .1em .7em; }
+.demo-card.later .tag { color: var(--example-muted); background: var(--example-soft); }
+.demo-card p { font-size: .92rem; color: var(--example-muted); margin: 0; }
+.status { margin-top: 1.5rem; }
+
+
+/* Progress */
+.progress { height: 8px; border-radius: 99px; background: var(--shell-line); overflow: hidden; margin: .8rem 0; }
+.progress > div { height: 100%; width: 0; background: var(--example-green); transition: width .2s; }
+
+/* Privacy badge: on screen for as long as anything is tracking. */
+.badge { position: fixed; right: 12px; bottom: 12px; z-index: 2147483000; display: flex; align-items: center; gap: .6rem;
+  font-size: .8rem; padding: .4em .5em .4em .9em; border-radius: 10px; border: 1px solid var(--shell-line);
+  background: var(--example-card); color: var(--example-text); box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+.badge-text { display: flex; flex-direction: column; gap: .1rem; }
+.badge .keys { font-size: .72rem; opacity: .7; }
+.badge .keys[hidden] { display: none; }
+.badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--example-green); flex: none; }
+.badge.sim .dot { background: #d9a13b; }
+.badge.off .dot { background: #a8b0ab; }
+
+/* Demo stage: fills the viewport, so viewport gaze coordinates are stage coordinates. */
+.stage { position: fixed; inset: 0; overflow: hidden; background: var(--example-bg); }
+.btn.stage-back { position: fixed; left: 16px; top: 16px; z-index: 20; border-width: 1px; border-radius: 999px; }
+.stage-back[hidden] { display: none; }
+
+/* Debug overlay */
+.gaze-view { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2147481990; pointer-events: none; }
+.gaze-note { position: fixed; right: 12px; bottom: 76px; z-index: 2147481991; pointer-events: none; font: 12px/1.4 system-ui, sans-serif;
+  background: rgb(30 37 33 / .82); color: #e9f1ea; border-radius: 999px; padding: .35em .9em; }
+.debug-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2147482000; pointer-events: none; }
+.debug-panel { position: fixed; left: 12px; top: 56px; z-index: 2147482001; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgb(30 37 33 / .88); color: #e9f1ea; border-radius: 10px; padding: .6em .8em; min-width: 15rem; white-space: pre; }
+.debug-panel .row { margin-top: .5em; }
+.debug-panel button { font: inherit; color: inherit; background: transparent; border: 1px solid #7d8a80; border-radius: 6px; padding: .1em .6em; cursor: pointer; }
+
+
+
+input.field { font: inherit; padding: .4em .6em; border-radius: 8px; border: 2px solid var(--example-line); background: transparent; color: inherit; width: 6rem; }
+
+.zoom-note { font-size: .85rem; color: #fae05f; background: rgb(250 224 95 / .08); border: 1px solid rgb(250 224 95 / .4); border-radius: 8px; padding: .5rem .7rem; }
+.zoom-note[hidden] { display: none; }
+
+.linklike { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.screen-size [hidden] { display: none; }

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>BullsEye Lab · Eye tracking</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./calibration.css">
+  <link rel="stylesheet" href="./field.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header><div class="bar shell">
+    <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="18" cy="18" r="8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="18" r="3" fill="currentColor"/></svg>BullsEye <span>Lab</span></div>
+    <div class="tools">
+      <span class="local"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.5 11.5l2.5 2.6 4.8-5.2"/></svg>On-device only</span>
+      <button type="button" class="outline" id="expand"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span>Full screen</span></button>
+    </div>
+  </div></header>
+  <main class="shell">
+    <section class="intro">
+      <div><h1>Eye tracking</h1><p>Check your device, calibrate with stars or dots, then test on six new targets.</p></div>
+      <div class="tag"><span></span> Wave 6 <b>/</b> <span id="modeTag">Camera off</span></div>
+    </section>
+    <div class="workspace">
+      <section class="field" aria-label="Gaze map of your browser window">
+        <canvas id="iris" aria-hidden="true"></canvas>
+        <div class="fieldtop readout"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg> Gaze map</span><span id="signal">Camera off</span></div>
+        <div id="map" hidden><div id="history" hidden></div><div id="point" class="dot" hidden></div><div id="message"></div></div>
+        <div class="fieldbottom readout"><span id="xy">X &nbsp;— &nbsp;&nbsp; Y &nbsp;—</span><span id="dimensions"></span></div>
+      </section>
+      <aside class="card">
+        <div id="setup">
+          <h2>Camera setup</h2>
+          <p id="setupHelp">Face the camera at the top of your screen. Use your display at 100% zoom.</p>
+          <fieldset><legend>Tracking mode</legend>
+            <div class="segmented" id="processing"><label><input type="radio" name="processing" value="auto" checked><span>Auto</span></label><label><input type="radio" name="processing" value="live"><span>Live</span></label><label><input type="radio" name="processing" value="deferred"><span>Deferred</span></label></div>
+            <p id="modeHelp" class="small">Auto measures speed before choosing live or deferred. Deferred temporarily buffers small eye images in memory on this device.</p>
+          </fieldset>
+          <fieldset><legend>Compute</legend>
+            <div class="segmented"><label><input type="radio" name="mode" value="wasm" checked><span>CPU · WASM</span></label><label><input type="radio" name="mode" value="webgpu"><span>WebGPU</span></label></div>
+          </fieldset>
+          <div class="size"><label for="diagonal">Screen diagonal</label><span><input id="diagonal" type="number" min="3" max="60" step="any" value="14" inputmode="decimal" required> in</span></div>
+          <p class="small" id="hint">14 inches is an estimate. Adjust if known.</p>
+        </div>
+        <div id="running" hidden>
+          <h2 id="state">Starting preview</h2><p id="guidance"></p>
+          <p class="small" id="decision" role="status" hidden></p>
+          <div id="check" hidden>
+            <div class="signalMeter">
+              <div class="row"><span>Signal · last 5 s</span><span id="signalCount">Waiting…</span></div>
+              <div id="signalStrip" aria-hidden="true"></div><p class="small" id="signalTip" hidden></p>
+            </div>
+            <button type="button" class="primary wide" id="calibrate">Calibrate <span>✦</span></button>
+            <button type="button" class="outline wide" id="probe">Check direction <span>30 s</span></button>
+            <p class="small" id="probeNote">Direction only, without calibration. The camera stops at the end.</p>
+            <button type="button" class="outline wide" id="raw" hidden>Clear personal fit</button>
+            <button type="button" class="outline wide" id="trial" hidden>Collect 5 seconds</button>
+            <p class="small" id="trialNote" aria-live="polite" hidden></p>
+            <label class="toggle" id="overlayOption"><input type="checkbox" id="overlay"> Show point over this page</label>
+            <button type="button" class="outline wide" id="center" hidden>Center motion view</button>
+            <p class="small" id="motionHint" hidden>Look at the middle of the screen, then tap. Only the map will shift, not the test results.</p>
+          </div>
+        </div>
+        <div class="consent">
+          <p id="notice" role="status" hidden></p>
+          <a id="external" class="primary wide" target="_blank" rel="noopener noreferrer" hidden>Open Lab in a new tab ↗</a>
+          <button type="button" class="primary wide" id="start"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>Start camera</button>
+          <button type="button" id="stop" class="primary wide" hidden><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg><span>Stop camera</span></button>
+          <p class="small privacy" id="privacy">Video stays in this tab. No recording.</p>
+        </div>
+      </aside>
+    </div>
+    <button type="button" id="inspect" class="outline wide" hidden>View calibration report →</button>
+    <section id="results" class="card" hidden aria-labelledby="resultHeading" tabindex="-1">
+      <div class="row"><h2 id="resultHeading">Direction check</h2><button type="button" id="save" class="outline">Save report ↓</button></div>
+      <p id="summary"></p>
+      <table><thead><tr><th>Spacing</th><th>Direction</th><th>Correct / planned</th><th>Missing</th></tr></thead><tbody></tbody></table>
+      <p class="small">A single check measures this session only. It doesn’t verify where your eyes actually landed or establish accuracy for a study.</p>
+    </section>
+    <section class="metrics card" aria-label="Session measurements">
+      <div><span id="rateTitle">Tracking rate</span><strong id="fps">—</strong> fps</div>
+      <div><span id="delayTitle">Frame delay</span><strong id="delay">—</strong> ms</div>
+      <div><span>Head distance</span><strong id="distance">—</strong> cm</div>
+      <div><span>Head turn</span><strong id="yaw">—</strong> °</div>
+    </section>
+    <details id="diagnostics"><summary>Session details</summary><dl id="details"></dl><p class="small">The map represents your browser window. Head distance and display position are estimates. Points can fall outside the window. A personal fit alone is not proof of accuracy.</p></details>
+  </main>
+  <dialog id="journey" aria-label="Personal calibration">
+    <div class="journeyNav"><button type="button" id="leave">← Lab</button><button type="button" id="endCamera">Stop camera</button></div>
+    <div id="work"></div>
+    <section id="choose" class="card" hidden>
+      <div class="eyebrow">Personal calibration</div>
+      <h2>Choose your targets</h2>
+      <p>Each activity uses the same positions. Afterwards, six new dots test what the tracker learned.</p>
+      <fieldset><legend>Number of targets</legend><div class="segmented">
+        <label><input type="radio" name="preset" value="quick"><span>5 · Quick</span></label>
+        <label><input type="radio" name="preset" value="standard" checked><span>9 · Standard</span></label>
+        <label><input type="radio" name="preset" value="thorough"><span>15 · Thorough</span></label>
+      </div></fieldset>
+      <label class="fieldOption"><input type="checkbox" id="fieldTest"><span><strong>Field check</strong> <small>+45 s</small><br>Try two head positions, match tickets, then recheck.</span></label>
+      <button class="choice night" type="button" id="stars"><span class="glyph">✧</span><span><small>Glint</small><b>Star Chart</b><em>Watch each star and tap to light it.</em></span><span>→</span></button>
+      <button class="choice" type="button" id="dots"><span class="glyph">◉</span><span><b>Plain dots</b><em>Just look. The dots move on their own.</em></span><span>→</span></button>
+      <p class="small" id="replaceNote">Starting a new calibration replaces the current fit.</p>
+    </section>
+    <section id="story" class="night" hidden>
+      <div class="storyArt"><img alt="Astral, a black cat holding a starlit sword" id="astral"></div>
+      <div class="storyCopy"><div class="eyebrow">✦ &nbsp; Glint &nbsp; ✦</div><h2>Star Chart</h2>
+        <p>Help Astral restore the night sky. Watch the star until it glows, then tap it or press Space.</p>
+        <button type="button" id="beginStars" class="wide">Light the stars</button>
+        <label class="toggle"><input id="music" type="checkbox"> Star chimes</label>
+      </div>
+    </section>
+    <section id="transition" hidden aria-live="polite"><div class="eyebrow" id="act"></div><h2 id="cue"></h2><p id="instructionText"></p></section>
+    <section id="receipt" class="card" hidden tabindex="-1" aria-label="Calibration report">
+      <div id="runTitle" class="eyebrow"></div><h2 id="reportTitle">Calibration report</h2>
+      <p id="change"></p>
+      <div class="beforeAfter"><div><small>Before · first six</small><b id="before"></b></div><span>→</span><div><small>Personal fit</small><b id="after"></b></div><div class="centerGuess"><small>Center guess</small><b id="centerScore"></b></div></div>
+      <div id="reportTabs" class="segmented" role="group" aria-label="Report view">
+        <button type="button" data-panel="targets">Targets</button><button type="button" data-panel="budgets">Time</button><button type="button" data-panel="quality">Signal</button><button type="button" data-panel="field">Field check</button>
+      </div>
+      <div id="targets" class="reportPanel">
+      <div class="row"><strong>Median error</strong><small>Pixels · lower is better</small></div>
+      <div id="plot"></div><div class="row axes"><span>0 s</span><span id="timeLabel"></span></div>
+      <p id="control"></p>
+      <p id="coverage" class="small"></p>
+      <details><summary>All checkpoints</summary><table><thead><tr><th>Targets</th><th>Time</th><th>Median</th><th>90th %</th></tr></thead><tbody id="stages"></tbody></table><p id="fitInfo" class="small"></p></details>
+      </div>
+      <div id="budgets" class="reportPanel" hidden><div class="row"><strong>Time vs. error</strong><small>Median · pixels</small></div><div class="key"><span>Personal model</span><span>Offset only</span></div><div id="timePlot"></div><p class="small" id="timeNote"></p><details><summary>All budgets and fitting costs</summary><div id="timeTable"></div></details></div>
+      <div id="quality" class="reportPanel" hidden><strong>Signal on the first six dots</strong><div id="qualityGrid"></div><p class="small" id="qualityNote"></p><p class="small" id="qualityLight"></p></div>
+      <div id="field" class="reportPanel" hidden><strong>Movement &amp; recheck</strong><div id="fieldTable"></div><p id="drift"></p><p class="small" id="posture"></p></div>
+      <p class="small">This short check is not an accuracy guarantee. No test targets were used for training.</p>
+      <div class="actions"><button class="outline" type="button" id="saveFit">Save report ↓</button><button class="primary" type="button" id="return">See live gaze →</button></div>
+    </section>
+  </dialog>
+  <div id="cursor" class="dot" hidden></div>
+  <section id="test" hidden aria-label="Direction check in progress"><div id="target"></div><button type="button" class="outline" id="cancel">Stop camera</button><p id="instruction" role="status">Follow the dot with your eyes</p></section>
+</body>
+</html>

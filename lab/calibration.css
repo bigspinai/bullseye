@@ -1,0 +1,121 @@
+#modeTag { background: none; border-radius: 0; width: auto; height: auto; white-space: nowrap }
+#calibrate { margin-top: 18px }
+#calibrate span { font-size: 18px }
+#probe,#raw { margin-top: 10px }
+#inspect { margin-top: 14px; background: var(--surface) }
+#journey {
+  --sky: light-dark(#0a142d, #070e22); --gold: light-dark(#ffdc94, #ffe2ac); --frost: light-dark(#e1efff,#d3e9ff);
+  --cream: light-dark(#fff6db, #fff7e5); --star-ink: light-dark(#38260e,#30230c);
+  position: fixed; inset: 0; border: none; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  background: var(--paper); color: var(--ink); padding: 68px 16px 22px; overscroll-behavior: contain;
+}
+#journey[open] { display:flex; flex-direction: column; align-items:center }
+#journey::backdrop { background: var(--paper) }
+body:has(#journey[open]) { overflow: hidden }
+#journey .card { width:min(100%,540px); margin:auto; padding:clamp(18px,3vw,32px) }
+#journey h2 { font-size:clamp(27px,4vw,34px); letter-spacing:-.045em }
+#journey p { font-size:14px }
+#journey .small { font-size:12px }
+#journey .eyebrow { font: 600 11px var(--mono); letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px; color:var(--muted) }
+.journeyNav { position:fixed; inset:max(12px,env(safe-area-inset-top)) 16px auto; display:flex; justify-content:space-between; z-index:5; pointer-events:none }
+.journeyNav button { min-height:40px; padding:0 14px; pointer-events:auto; color:var(--ink); background:var(--surface); border:1px solid var(--line); font-size:13px }
+#journey[data-scene=work] { cursor:default; overflow:hidden }
+#journey[data-scene=exam] { cursor:none; overflow:hidden }
+#journey[data-scene=exam] #leave { visibility:hidden }
+#journey[data-scene=exam] #endCamera { opacity:.73 }
+#choose .segmented { grid-template-columns:repeat(3,1fr) }
+.choice { display:grid; width:100%; grid-template-columns: 58px 1fr auto; border:1px solid var(--line); text-align:left; border-radius: 13px; padding:20px 16px; margin-top:12px; color:var(--ink); background:var(--paper); gap:14px; min-height:94px }
+.choice span { position:relative }
+.choice .glyph { text-align:center; font: 36px Georgia,serif }
+.choice b { display:block; font-size:19px; letter-spacing:-.03em; font-weight:620 }
+.choice em { display:block; color:var(--muted); font-size:13px; font-weight:400; font-style:normal; margin-top:5px; line-height:1.45 }
+.choice small { font: 11px var(--mono); text-transform:uppercase; letter-spacing:.2em; display:block; margin-bottom:3px }
+.choice:hover { border-color:var(--action) }
+.choice span:last-child { font-size:20px }
+#replaceNote { text-align:center; margin-top:16px }
+.night { color:var(--gold); background-color:var(--sky) }
+#stars { overflow:hidden; position:relative; background:radial-gradient(ellipse at 0 80%,color-mix(in srgb,var(--frost) 23%,var(--sky)),var(--sky) 72%); border-color: var(--sky) }
+#stars::before,.atlas::before,#story::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle, var(--frost) .7px,transparent 1px) 0 0 / 29px 37px,radial-gradient(circle,var(--gold) .65px,transparent .9px) 9px 7px / 47px 56px; opacity:.21 }
+#stars .glyph { font-size:60px; line-height:1; text-shadow:0 0 18px var(--gold) }
+#stars b { font: 25px Georgia,serif; color:var(--cream) }
+#stars em { color:var(--frost) }
+#stars:hover .glyph { text-shadow:0 0 24px var(--cream), 0 0 10px var(--gold) }
+#journey[data-night] { background:linear-gradient(color-mix(in srgb,var(--sky) 66%,transparent),var(--sky)),var(--backdrop,none) center/cover,var(--sky); color:var(--cream) }
+#journey[data-night] .journeyNav button { background:color-mix(in srgb,var(--sky) 75%,transparent); color:var(--frost); border-color:color-mix(in srgb,var(--frost) 30%,transparent) }
+#story { width:min(880px,94%); display:flex; align-items:center; margin:auto; gap:clamp(24px,6vw,68px); background:transparent }
+.storyArt { width:39%; flex-shrink:0; transform:rotate(-5deg); filter:drop-shadow(0 28px 40px color-mix(in srgb,var(--sky) 85%,transparent)) }
+#astral { width:100%; max-height:68vh; object-fit:contain; display:block; border-radius:7% }
+.storyCopy { position:relative; max-width:410px }
+#story .eyebrow,#journey[data-night] .eyebrow { color:var(--gold); font-size:13px; letter-spacing:.28em }
+#story h2,#journey[data-night] #transition h2 { font: normal clamp(44px,6.8vw,76px)/1.1 Georgia,serif; letter-spacing:-.04em; color:var(--cream) }
+#story p,#journey[data-night] #transition p { color:var(--frost); font-size:clamp(16px,2vw,19px); line-height:1.6; margin-top:16px }
+#beginStars { margin-top:28px; border-radius:28px; padding:14px 22px; background:linear-gradient(125deg,var(--cream),var(--gold)); color:var(--star-ink); font-size:16px; width:auto; min-width:200px }
+#music { accent-color:var(--gold) }
+#transition { text-align:center; max-width:600px; margin:auto; padding:18px }
+#transition h2 { font-size: clamp(28px,5vw,52px) }
+#transition p { font-size:18px }
+.atlas { position:absolute; inset:0; background:radial-gradient(ellipse at center, color-mix(in srgb,var(--sky) 62%,transparent),color-mix(in srgb,var(--sky) 92%,transparent)),var(--backdrop) center / cover,var(--sky); overflow:hidden; user-select:none }
+.atlas canvas { position:absolute; inset:0; width:100%; height:100% }
+.skyCount,.skyHint { position:absolute; left:50%; transform:translateX(-50%); color:var(--cream); text-align:center; width:max-content; pointer-events:none; max-width:90% }
+.skyCount { top:26px; color:var(--gold); font:14px var(--mono); letter-spacing:.14em }
+.skyHint { bottom:max(4%,env(safe-area-inset-bottom)); font:17px Georgia,serif; color:var(--frost) }
+#star { padding:0; position:absolute; width:clamp(68px,13vmin,110px); aspect-ratio:1; transform:translate(-50%,-50%); background:radial-gradient(circle,color-mix(in srgb,var(--gold) 40%,transparent),transparent 66%); border-radius:50%; color:var(--gold); touch-action:manipulation; -webkit-tap-highlight-color: transparent }
+#star svg { width:100%; height:100%; stroke-width:1.4; filter:drop-shadow(0 0 8px color-mix(in srgb,var(--gold) 64%,transparent)) }
+#star:focus-visible { outline:1px dashed var(--frost); outline-offset:1px }
+#star .gem { fill:var(--cream); stroke:var(--star-ink) }
+#star.ready { color:var(--cream); box-shadow:0 0 32px color-mix(in srgb,var(--gold) 60%,transparent),inset 0 0 22px var(--gold) }
+#star.ready::after { content:' '; position:absolute; inset:-4%; border-radius:50%; border:1px solid var(--gold) }
+#star.ready .charge { stroke:var(--gold) }
+.charge { stroke-dasharray:1; stroke-dashoffset:1 }
+@media(prefers-reduced-motion:no-preference) {
+  .storyArt { animation:raise .65s ease-out }
+  .storyCopy,#transition,.atlas { animation:arrive .45s ease-out }
+  #star.ready svg { animation:shine 1s ease-in-out infinite alternate }
+  @keyframes raise { from{opacity:0; transform:rotate(2deg) translateY(22px)} }
+  @keyframes arrive { from{opacity:0} }
+  @keyframes shine { to{transform:scale(1.045);filter:drop-shadow(0 0 12px var(--gold))} }
+}
+#journey #receipt { width:min(100%,610px) }
+#receipt:focus { outline:none }
+.beforeAfter { display:flex; gap:24px; align-items:center; margin:20px 0; border-block:1px solid var(--line); padding:18px 0 }
+.beforeAfter>span { color:var(--muted); font-size:24px }
+.beforeAfter b { display:block; font-size:clamp(23px,4vw,34px); font-weight:560; letter-spacing:-.04em; margin-top:4px }
+#receipt small,.axes { color:var(--muted); font-size:12px }
+#receipt #control { color:var(--ink); font-size:13px; margin-top:10px }
+#receipt .axes { padding-left:10.6% }
+#receipt .row strong { font-size:14px; font-weight:570 }
+#plot { margin-top:12px; background:var(--paper); border-radius:var(--small) }
+#plot svg { width:100%; height:126px; display:block; stroke:none; fill:none }
+.axes { font:11px var(--mono); margin-top:7px }
+#receipt details { max-width:100%; overflow:auto; padding-top:16px }
+#receipt table { font-size:13px; font-variant-numeric:tabular-nums }
+.actions { display:flex; justify-content:space-between; gap:12px; margin-top:18px }
+.actions>* { padding-inline:18px; flex:1 }
+@media(max-height:750px) {
+  #journey #receipt { padding: 18px 24px }
+  #journey #receipt h2 { font-size:26px }
+  #receipt .beforeAfter { padding:10px 0; margin:12px 0 }
+  #receipt #plot svg { height:96px }
+  #receipt .actions { margin-top:10px }
+  #receipt details { padding-top:10px }
+}
+@media(max-width:620px) {
+  #story { flex-direction:column; text-align:center; gap:20px }
+  .storyArt { width:auto; height: min(33dvh,245px) }
+  #astral { height:100%; width:auto }
+  .storyCopy { max-width:350px }
+  #story p { margin-top:10px; font-size:15px }
+  #beginStars { margin-top:16px }
+  #story .toggle { justify-content:center; margin-top:14px }
+  #choose .segmented span { font-size:11px; padding:9px 2px }
+  .choice { padding:15px 10px; grid-template-columns:42px 1fr auto; gap:10px }
+  #stars .glyph { font-size:43px }
+  .journeyNav { inset-inline:10px }
+  .journeyNav button { padding:0 10px }
+  .skyCount { font-size:12px }
+  .actions>* { padding-inline:9px; font-size:13px }
+  #receipt .row small { font-size:11px }
+  #journey .card { padding:17px }
+}
+@media(max-height:440px) { .skyHint { bottom:1%; font-size:13px } .skyCount { top:10px } .journeyNav { top:5px } .journeyNav button { min-height:32px; padding-block:4px } }
+@media(monochrome) { #journey { --gold:var(--surface); --frost:var(--surface); --cream:var(--surface); --sky:var(--ink); --star-ink:var(--ink) } }

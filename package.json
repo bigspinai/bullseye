@@ -1,0 +1,65 @@
+{
+  "name": "@bigspinai/bullseye",
+  "version": "0.4.1",
+  "type": "module",
+  "description": "On-device browser eye tracking with calibration, validation and live or deferred trials.",
+  "license": "MIT",
+  "peerDependencies": { "jspsych": "^8.0.0" },
+  "peerDependenciesMeta": { "jspsych": { "optional": true } },
+  "author": "Bigspin AI",
+  "repository": { "type": "git", "url": "git+https://github.com/bigspinai/bullseye.git" },
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" },
+  "bin": { "bullseye": "./tools/lab.mjs" },
+  "packageManager": "pnpm@10.19.0",
+  "files": [
+    "dist", "models", "integrations/dropin/**/*.js", "lab/*.html", "lab/*.css", "lab/*.mjs", "!lab/*.test.mjs",
+    "tools/lab.mjs", "tools/lab-files.mjs", "tools/model-files.mjs", "tools/pilot.mjs",
+    "docs/assets.md", "docs/benchmark.md", "docs/inference.md", "docs/integrations.md", "docs/adaptive.md", "docs/live.md", "docs/field.md", "docs/personal.md", "docs/release.md",
+    "docs/quickstart.md", "docs/concepts.md", "docs/guides/*.md",
+    "docs/recipes/*.ts", "CHANGELOG.md", "THIRD_PARTY_LICENSES.md",
+    "gallery/dist/index.html", "gallery/dist/assets"
+  ],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./benchmark": { "types": "./dist/benchmark/index.d.ts", "import": "./dist/benchmark/index.js" },
+    "./jspsych": { "types": "./dist/integrations/jspsych.d.ts", "import": "./dist/integrations/jspsych.js" },
+    "./saccade": { "types": "./dist/integrations/saccade.d.ts", "import": "./dist/integrations/saccade.js" },
+    "./filters": { "types": "./dist/filters/index.d.ts", "import": "./dist/filters/index.js" },
+    "./dropin": { "types": "./dist/integrations/dropin.d.ts", "import": "./dist/integrations/dropin.js" },
+    "./dropin/*.js": "./integrations/dropin/*.js",
+    "./models/*": "./models/*",
+    "./gallery/*": "./gallery/dist/*"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "prepack": "node tools/build.mjs && node examples/_demo-app/tools/build.mjs",
+    "typecheck": "node tools/build.mjs && tsc -p tests/tsconfig.json",
+    "test": "node tools/build.mjs && tsc -p tests/tsconfig.json && node --test tests/*.test.mjs lab/*.test.mjs examples/*/*.test.mjs && node --experimental-strip-types --test spec/*.test.mjs integrations/dropin/*.test.mjs",
+    "lab": "node tools/build.mjs && node tools/lab.mjs lab",
+    "assets": "node tools/build.mjs && node tools/lab.mjs",
+    "test:live": "node tools/build.mjs && node tools/check-live.mjs",
+    "test:inference": "node tools/build.mjs && node tools/check-live.mjs --inference-only",
+    "test:integrations": "node tools/build.mjs && node tools/check-integrations.mjs",
+    "test:adaptive": "node tools/build.mjs && node tools/check-adaptive.mjs",
+    "test:browser": "node tools/build.mjs && node tools/check-browser.mjs",
+    "test:controlled": "node tools/build.mjs && node tools/controlled.mjs",
+    "test:package": "bash tools/test-package.sh",
+    "test:docs": "node tools/check-docs.mjs",
+    "examples": "node tools/build.mjs && node tools/examples.mjs",
+    "test:examples": "node tools/build.mjs && node tools/check-examples.mjs",
+    "demos": "node tools/build.mjs && pnpm --dir examples run dev",
+    "test:demos": "node tools/build.mjs && pnpm --dir examples run check"
+  },
+  "pnpm": { "overrides": { "@saccadejs/core>onnxruntime-web": "1.29.0" } },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.35",
+    "onnxruntime-web": "1.29.0"
+  },
+  "devDependencies": {
+    "@saccadejs/core": "1.0.0",
+    "jspsych": "8.4.0",
+    "playwright-core": "1.65.1",
+    "typescript": "5.9.3"
+  }
+}

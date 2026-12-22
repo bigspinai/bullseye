@@ -1,0 +1,4 @@
+# Hash-checked byte for byte. Never convert line endings, even in the JSON files.
+models/* binary
+integrations/dropin/**/*.js text eol=lf
+src/** text eol=lf

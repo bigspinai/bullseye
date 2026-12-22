@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BullsEye example template</title>
+  <link rel="icon" href="data:,">
+  <!-- jsPsych 8.4.0 and its plugins from a pinned CDN. `integrity` makes the browser refuse changed files. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jspsych@8.4.0/css/jspsych.css"
+        integrity="sha384-+gGUkbtw2BJWSroKW2jzIEXGe7KxdycJ0Bo+CqzpIOSBHOYEHHRWETaV+v2mpdWX" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/jspsych@8.4.0/dist/index.browser.min.js"
+          integrity="sha384-i4KptoBmnxWSuddBSdfj2H4BipLjJGtiuoLkSjBjH/+XrZgfu372xTlblBSY1+rm" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@jspsych/plugin-html-button-response@2.1.0/dist/index.browser.min.js"
+          integrity="sha384-tPGtXEC8xEbInWvarnxvJ3fyzeXwRDS0QjGUts+TGQ9I8OCxiqsv9lxTS3mEN6um" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <!-- BullsEye as served by `pnpm examples`, or by `bullseye web public/bullseye` on your own site. -->
+  <script type="importmap">
+    { "imports": {
+      "@bigspinai/bullseye": "/bullseye/sdk/index.js",
+      "@bigspinai/bullseye/jspsych": "/bullseye/sdk/integrations/jspsych.js"
+    } }
+  </script>
+  <script type="module" src="experiment.js"></script>
+</head>
+<body></body>
+</html>

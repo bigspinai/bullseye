@@ -1,0 +1,7 @@
+# The package itself, and the demo gallery that is built against it.
+packages:
+  - examples
+
+# Keep the app's supply-chain safeguards for this independent project.
+minimumReleaseAge: 4320
+trustPolicy: no-downgrade

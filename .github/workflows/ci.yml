@@ -1,0 +1,131 @@
+name: BullsEye CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bullseye-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contracts and package (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build, check public types and run tests
+        run: pnpm test
+      - name: Documentation links and the quickstart recipe
+        run: pnpm run test:docs
+      - name: Test the packed package in a clean consumer
+        run: pnpm run test:package
+      - name: Install pinned Chromium for the browser gate
+        if: matrix.node == 24
+        run: pnpm exec playwright-core install chromium
+      - name: Browser integrity and synthetic jsPsych trials
+        if: matrix.node == 24
+        run: pnpm run test:browser
+
+  examples:
+    name: Real model on a fake camera (examples and integrations)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install pinned Chromium
+        run: pnpm exec playwright-core install chromium
+      # Public scikit-image sample at a fixed commit; both suites check its SHA-256.
+      - name: Fetch the astronaut still
+        run: curl -sSfL -o "$RUNNER_TEMP/astronaut.png" https://raw.githubusercontent.com/scikit-image/scikit-image/a160f384523ac70173d069954b7084bee79fb68e/skimage/data/astronaut.png
+      - name: Runnable examples
+        env:
+          BULLSEYE_ASTRONAUT: ${{ runner.temp }}/astronaut.png
+          BULLSEYE_SHOTS: ${{ runner.temp }}/example-shots
+        run: pnpm run test:examples
+      # Screenshots show only the example pages and the public still.
+      - name: Keep example screenshots
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: example-screenshots
+          path: ${{ runner.temp }}/example-shots
+          retention-days: 7
+      - name: jsPsych, Saccade.js and profile integrations
+        env:
+          BULLSEYE_ASTRONAUT: ${{ runner.temp }}/astronaut.png
+        run: pnpm run test:integrations
+
+  demos:
+    name: Demos (simulator, and the real model on a still)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Install pinned Chromium
+        run: pnpm exec playwright-core install chromium
+      # The same public still, at the same commit, as the examples job.
+      - name: Fetch the astronaut still
+        run: curl -sSfL -o "$RUNNER_TEMP/astronaut.png" https://raw.githubusercontent.com/scikit-image/scikit-image/a160f384523ac70173d069954b7084bee79fb68e/skimage/data/astronaut.png
+      - name: Types, unit tests, build and a headless run of the demos
+        env:
+          BULLSEYE_ASTRONAUT: ${{ runner.temp }}/astronaut.png
+        run: pnpm run test:demos
+      # Screenshots show only the demo pages and the public still.
+      - name: Keep demo screenshots
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: demo-screenshots
+          path: examples/_demo-app/artifacts/drive
+          retention-days: 7
+
+  status:
+    name: CI Status
+    if: always()
+    needs: [contracts, examples, demos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every job
+        env:
+          RESULTS: ${{ needs.contracts.result }} ${{ needs.examples.result }} ${{ needs.demos.result }}
+        run: test "$RESULTS" = "success success success"

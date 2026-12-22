@@ -1,0 +1,56 @@
+.signalMeter { margin-top:14px; font-size:12px; color:var(--muted) }
+#signalCount { font-variant-numeric:tabular-nums }
+#signalStrip { display:flex; gap:3px; margin-top:7px; height:6px }
+#signalStrip span { flex:1; border-radius:2px; background:var(--line) }
+#signalStrip .usable { background:var(--action) }
+#signalStrip .lost { background:var(--accent) }
+#signalTip { color:var(--ink) }
+.fieldOption { display:flex; gap:12px; align-items:center; cursor:pointer; padding:12px 14px; border-radius:var(--small); border:1px solid var(--line); color:var(--muted); font-size:13px; line-height:1.55 }
+.fieldOption:has(:checked) { border-color:var(--action); background:var(--paper) }
+.fieldOption input { width:20px; height:20px; flex:none; margin:0 }
+.fieldOption strong { font-size:15px; color:var(--ink) }
+.fieldOption small { margin-left:6px; font:11px var(--mono) }
+#reportTabs { display:flex; margin-bottom:16px }
+#reportTabs button { flex:1; font-size:13px; white-space:nowrap; min-height:34px; padding:6px; color:var(--muted) }
+#reportTabs button[aria-pressed=true] { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 18%,transparent) }
+.reportPanel { font-size:14px }
+.reportPanel strong { font-weight:580 }
+#qualityGrid { margin:14px auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+#qualityGrid>div { padding:10px; background:var(--paper); border-radius:var(--small) }
+#qualityGrid b { display:block; margin-top:4px; font-size:20px; font-weight:600; letter-spacing:-.035em; font-variant-numeric:tabular-nums }
+#fieldTable,#timeTable { overflow:auto }
+#fieldTable td,#fieldTable th,#timeTable td,#timeTable th { padding:9px 4px; white-space:nowrap }
+#timeTable td,#timeTable th { font-size:12px }
+.key { display:flex; gap:14px; font-size:12px; color:var(--muted); margin:12px 0 }
+.key span:before { content:''; width:9px; height:9px; display:inline-block; background:var(--action); border-radius:50%; margin-right:5px }
+.key span+span:before { background:var(--accent); border-radius:0 }
+#timePlot svg { display:block; width:100%; background:var(--paper); border-radius:var(--small); stroke:none; height:auto; overflow:visible; color:var(--muted) }
+#work [data-role=field-instruction] { cursor:auto; background:var(--paper); color:var(--ink) }
+#work [data-role=field-instruction] button { background:var(--surface); color:var(--action); cursor:pointer; box-shadow:0 4px 0 var(--line) }
+#work [data-role=field-instruction] button[aria-pressed=true] { opacity:1; color:var(--surface); background:var(--action); outline-offset:3px }
+#work [data-role=field-instruction] span { color:var(--muted) }
+@media(max-width:600px) {
+  #reportTabs button { font-size:12px; padding-inline:3px; min-height:40px }
+  #qualityGrid { gap:5px } #qualityGrid b { font-size:17px } #qualityGrid>div { padding:8px 6px }
+  #journey #receipt { padding:16px }
+  #receipt small { font-size:11px }
+  #journey .reportPanel p { font-size:13px }
+  #fieldTable td,#fieldTable th { font-size:12px }
+  #reportTabs { position:sticky; top:-1px }
+  .beforeAfter { gap:10px }
+  .beforeAfter b { font-size:clamp(17px,4.6vw,22px) }
+  .beforeAfter>span { font-size:17px }
+}
+.beforeAfter .centerGuess { margin-left:auto; color:var(--muted) }
+#journey .actions { position:sticky; bottom:-16px; background:var(--surface); padding:8px 0; z-index:1 }
+@media(max-height:760px) {
+  #journey #receipt { padding-block:15px }
+  #journey .actions { margin-top:7px }
+  #reportTabs { margin-bottom:12px }
+  #fieldTable table { margin-block:6px }
+  #fieldTable td,#fieldTable th { padding-block:6px }
+  #timePlot svg { max-height:135px }
+  #journey #receipt p { line-height:1.4 }
+  #journey #receipt .beforeAfter { margin:8px 0; padding:8px 0 }
+}
+@media(max-height:760px) { #choose fieldset { margin:15px 0 } .fieldOption { padding:9px 12px } }

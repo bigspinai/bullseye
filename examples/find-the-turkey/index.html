@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find the Turkey · BullsEye example</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <style>
+    /* Pages use the light shared theme: light on the face helps tracking. */
+    :root { --path-end: #874fff; }
+    body { min-height: 100vh; }
+    .example-page.wide { max-width: 56rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
+    button { font: inherit; font-size: 1rem; padding: .65em 1.4em; border-radius: 10px; cursor: pointer;
+      border: 2px solid #c9cfcb; background: var(--example-card); color: var(--example-text); }
+    button.example-primary { border-color: var(--example-green); background: var(--example-green); color: #0f1f14; font-weight: 600; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--example-green-dark); outline-offset: 3px; }
+    .steps li { margin: .5em 0; }
+    .blocked { padding: .75rem 1rem; border-radius: 8px; background: #fdf1ee; border: 1px solid #e8b4a8; }
+    canvas.face { display: block; margin: 1rem auto .25rem; background: #f0f2ef; border-radius: 12px; }
+    .face-status { text-align: center; color: var(--example-muted); }
+    /* Calibration and the check have their own Cancel, and Stop must not cover a target. */
+    body[data-stage="check"] .example-stop, body[data-stage="check-tilted"] .example-stop, body[data-stage="check-again"] .example-stop, body[data-stage="calibrate"] .example-stop, body[data-stage="search"] .example-stop { display: none; }
+
+    .ready { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1rem; box-sizing: border-box; }
+    .ready h1 { font-size: 1.4rem; }
+    .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #c9cfcb; border-top-color: var(--example-green); animation: spin .9s linear infinite; }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+    .search { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--example-bg); }
+    .search-photo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: .5rem; }
+    .search-photo img { max-width: 100%; max-height: 100%; cursor: crosshair; user-select: none; }
+    .search-foot { height: 3rem; padding: 0 .5rem; }
+    .search-bar { height: 4px; border-radius: 4px; background: #dfe3e0; overflow: hidden; }
+    .search-bar i { display: block; height: 100%; background: var(--example-green); transform-origin: left; }
+    .search-miss { margin: .3rem 0 0; text-align: center; font-weight: 600; font-size: 1rem; min-height: 1.5em; }
+
+    .reveal { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    .reveal h1 { margin-bottom: .8rem; }
+    .reveal-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: 2rem; align-items: start; }
+    @media (max-width: 900px) { .reveal-grid { grid-template-columns: 1fr; } }
+    .reveal-picture { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid #c9cfcb; }
+    .reveal-picture > img, .reveal-picture svg, .reveal-picture .heat { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .reveal-picture svg { pointer-events: none; }
+    .reveal-picture .heat { opacity: .75; }
+    .rest-label { position: absolute; transform: translate(-50%, -50%); font-size: .7rem; font-weight: 700; line-height: 1; pointer-events: none; }
+    .switch { display: inline-flex; gap: .5rem; align-items: center; margin: .8rem 0 0; font-size: .95rem; }
+    .switch input { width: 1.1rem; height: 1.1rem; accent-color: var(--example-green-dark); }
+    .outcome { background: var(--example-card); border-radius: 14px; border-top: 6px solid var(--example-green); padding: 1.25rem 1.5rem; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+    .outcome h2 { font-size: 1.3rem; }
+    .strip { margin: 1rem 0; }
+    .strip figcaption { font-size: .85rem; color: var(--example-muted); }
+    .strip svg { display: block; width: 100%; height: 2.2rem; background: #f0f2ef; border-radius: 4px; }
+    .strip-row { position: relative; height: 1.3rem; font-size: .75rem; font-weight: 600; }
+    .strip-row span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .strip-you { color: var(--path-end); }
+    .strip-ends { display: flex; justify-content: space-between; font-size: .75rem; color: var(--example-muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 1rem 0 1.5rem; }
+    th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid #e2e6e3; }
+    td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+    .accuracy { background: #f0f2ef; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }
+    .accuracy dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .5rem 0; }
+    .accuracy dt { color: var(--example-muted); font-size: .9rem; }
+    .accuracy dd { margin: 0; font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .accuracy dd small { font-size: .85rem; font-weight: 400; color: var(--example-muted); }
+  </style>
+  <!-- BullsEye as served by `pnpm examples`, or by `bullseye web public/bullseye` on your own site. -->
+  <script type="importmap">
+    { "imports": { "@bigspinai/bullseye": "/bullseye/sdk/index.js" } }
+  </script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main id="app" aria-live="polite"><p>Loading…</p></main>
+</body>
+</html>

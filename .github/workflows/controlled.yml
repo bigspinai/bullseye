@@ -1,0 +1,26 @@
+name: Controlled Wave 6 verification
+
+# Never execute contributor code on a machine carrying private inputs. A
+# maintainer provisions the isolated runner, protected environment and flag.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controlled:
+    if: github.ref == 'refs/heads/main' && vars.BULLSEYE_CONTROLLED_ENABLED == 'true'
+    environment: bullseye-verification
+    runs-on: [self-hosted, linux, x64, bullseye-verified]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install pinned dependencies from the runner cache
+        run: corepack pnpm install --offline --frozen-lockfile --ignore-scripts
+      - name: Test real inference against pinned sources, live, adaptive and integration paths
+        run: corepack pnpm run test:controlled
