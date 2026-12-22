@@ -9,7 +9,7 @@ const sources = [
   'geometry/math.js', 'geometry/head.js', 'geometry/eyes.js', 'geometry/projection.js', 'geometry/viewport.ts',
   'calibration/fitting.ts', 'inference/operators.js', 'inference/simd.ts', 'inference/wave6.ts',
   'inference/engine.ts', 'inference/runtime.ts', 'inference/parallel.ts', 'inference/rows.ts', 'inference/network.ts',
-  'inference/network-worker.ts', 'inference/row-worker.ts', 'filters/temporal.js',
+  'inference/network-worker.ts', 'inference/row-worker.ts', 'inference/ort.ts', 'filters/temporal.js',
 ];
 export async function lock(update = false) {
   const hashes = {};
