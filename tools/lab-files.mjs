@@ -10,7 +10,7 @@ export const sdkModules = [
   'index', 'version', 'gaze', 'lifecycle', 'capture/camera', 'capture/video',
   'tracker/open', 'tracker/session', 'tracker/protocol', 'tracker/processor', 'tracker/transport', 'tracker/worker', 'tracker/device', 'tracker/report',
   'inference/assets', 'inference/lock', 'inference/model', 'inference/runtime', 'inference/engine', 'inference/operators', 'inference/wave6',
-  'inference/simd', 'inference/network', 'inference/network-worker', 'inference/parallel', 'inference/rows', 'inference/row-worker',
+  'inference/simd', 'inference/network', 'inference/network-worker', 'inference/parallel', 'inference/rows', 'inference/row-worker', 'inference/ort',
   'geometry/index', 'geometry/head', 'geometry/eyes', 'geometry/math', 'geometry/projection', 'geometry/viewport',
   'calibration/types', 'calibration/activities', 'calibration/profile', 'calibration/fitting', 'benchmark/bank', 'benchmark/calibrators',
   'validation/types', 'validation/exam', 'validation/field', 'validation/budgets', 'validation/quality',

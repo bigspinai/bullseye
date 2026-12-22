@@ -55,6 +55,7 @@ function compareTraining(assets, random) {
 }
 async function compareWave({ cpuThreads, probes, training }) {
   const assets = await loadAssets(new URL('./model/', location.href).href);
+  const originalOrt = assets.ortWasm.slice(0); // The runtime edits its copy. Compare with the published binary.
   const runtime = await loadRuntime(assets, 'wasm', cpuThreads);
   const photo = await createImageBitmap(await (await fetch('./fixture')).blob());
   const canvas = new OffscreenCanvas(640, 480);
@@ -65,7 +66,7 @@ async function compareWave({ cpuThreads, probes, training }) {
     rank: 4, alpha: 8, seed: 92, wasmBytes: new Uint8Array(assets.sgemm),
   });
   ort.env.wasm.numThreads = 1;
-  ort.env.wasm.wasmBinary = assets.ortWasm.slice(0);
+  ort.env.wasm.wasmBinary = originalOrt;
   const cnn = await ort.InferenceSession.create(new Uint8Array(assets.cnn), {
     executionProviders: ['wasm'], graphOptimizationLevel: 'all',
   });

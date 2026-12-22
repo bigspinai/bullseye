@@ -10,11 +10,12 @@ export const kernels = {
   "inference/simd.ts": "6dc452be3c43a16d4c5b1a3951ecbe0cecbc113c3aad77edd23eee96f8cdac3d",
   "inference/wave6.ts": "4fdd3b3f4c764f26807546c27844b46dc2a263f8ee73bfdbf02f08d00e1bd41d",
   "inference/engine.ts": "8b134d25e5bc03160de819de6be45904e5189e935c4baf2291fe1163109d54d2",
-  "inference/runtime.ts": "f0f71ab5f7ba5926f9f054d278facf7bed1ea5e9b836fbd4fe19a052ee0c542c",
+  "inference/runtime.ts": "3a947777d6b3193acda6a0513d7d3d1846f29e7bb3e7eaf3111d06327a6ec802",
   "inference/parallel.ts": "bf989115831dc68184ade4cf38476e095c4a8c0e7d3a826084af363a65732028",
   "inference/rows.ts": "a48b437581dd9604054f1a88a7c7a3c333cd4fb86776a0e69523462f01cb2cbf",
   "inference/network.ts": "d39a76cc6d60165881e625505f93feb209149e635193b69e4c8668dfa84ba612",
   "inference/network-worker.ts": "5ee48fd71a21f771f7196fbebd71b5dd0c4ee0cdfda556e18f5aa73332b36298",
   "inference/row-worker.ts": "5e03160494a21757ffc687e397ead9e0d25f6715db8bbdaf238d60e941f59d35",
+  "inference/ort.ts": "e8f8b0803ea650242e37aa7a2ed017cfc910cf4ced8ec1e7dd83dff00f534db5",
   "filters/temporal.js": "fdadad18e36c3257766ff167ec90227d7de39f8a9412e328449728f31f504959"
 } as const;
