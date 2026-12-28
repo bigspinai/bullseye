@@ -1,5 +1,6 @@
 import type { Assets } from './assets.js';
 import { features } from '../geometry/index.js';
+import { avoidSignedSeedLoads } from './ort.js';
 import { frozenHeads } from './parallel.js';
 
 // Small, private boundary to the exact browser runtimes in the recipe. Do not
@@ -106,6 +107,7 @@ export async function loadNetwork(bytes: NetworkBytes, accelerator: Accelerator,
     const earlyThreads = accelerator === 'wasm' ? cpuThreads : 1;
     ort.env.wasm.numThreads = earlyThreads;
     if (earlyThreads > 1) ort.env.wasm.initTimeout = 15000;
+    avoidSignedSeedLoads(bytes.ortWasm);
     ort.env.wasm.wasmBinary = bytes.ortWasm;
     const cnnReady = ort.InferenceSession.create(new Uint8Array(bytes.cnn), {
       executionProviders: [accelerator], graphOptimizationLevel: 'all',

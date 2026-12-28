@@ -12,6 +12,12 @@ Run `corepack pnpm lab` ([setup](assets.md)). Choose **Live** for the live speed
 - More cores can use more battery and memory. The later stage adds about 3.5 MiB of shared scratch (including 324 KiB for skip connections in recipe 3) plus a 4 MiB SIMD instance per lane, excluding worker overhead, temporary copies and the separate ONNX pool. The session owns all helpers. They idle between layers and terminate with the session. Warm-up before permission trades some startup time for fewer cold computations on camera frames.
 - Compare like with like: the actual CPU count is in `stats().cpuThreads`, the calibration run's pipeline and Lab reports. The pilot tool refuses to combine different counts. No installed study or hosted site is updated by building this package.
 
+## Safari and ONNX Runtime
+
+Safari 17.1 miscompiles 8- and 16-bit sign-extending loads at a nonzero offset once it optimizes a WebAssembly function: the upper 32 bits stay set after the value is masked to 32 bits. ONNX Runtime's hash tables read their random seed this way. When a table draws an affected seed, every run fails after a few hundred frames with `Could not find OrtValue`. This happens with one CPU thread too.
+
+`src/inference/ort.ts` replaces the 86 affected sequences with equivalent instructions of the same length, in memory, after the digest check. It does so in every browser, so one binary is tested everywhere. A test pins the digest of the result. When you update `onnxruntime-web`, review the new sites and update that test. The MediaPipe and SIMD kernel binaries do not contain the pattern.
+
 ## What changed
 
 The CPU implementation was spending most of each frame on the early convolutional network, later convolutions and transformer. The SDK never trains a neural adapter. Its low-rank update is identically zero, so the frozen path skips that work and does not keep a backward pass through the convolutional blocks. The trainable constructor is no longer in the SDK. The separate, pinned study bridge keeps its original training behavior.

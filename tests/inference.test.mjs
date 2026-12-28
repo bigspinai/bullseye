@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { Worker as Thread } from 'node:worker_threads';
 
 // No camera or browser needed, only the bundled model files. Also run against the tarball.
@@ -8,6 +10,7 @@ const entry = import.meta.resolve('@bigspinai/bullseye');
 const { attentionRows, finishConv, applyGelu } = await import(new URL('./inference/operators.js', entry));
 const { rowRunner, sharedLayer, nextRow } = await import(new URL('./inference/rows.js', entry));
 const { frozenHeads } = await import(new URL('./inference/parallel.js', entry));
+const { avoidSignedSeedLoads } = await import(new URL('./inference/ort.js', entry));
 const { files, sha256 } = await import(new URL('./inference/assets.js', entry));
 
 test('each attention tile sees the complete sequence and matches the scalar reference exactly', () => {
@@ -155,4 +158,33 @@ test('row workers get verified kernel bytes, never a compiled module, and match 
   assert.ok(sent.length > 3, 'Expected layers to run on the row workers');
   assert.ok(!sent.some(holdsModule), 'A compiled module was posted to a row worker');
   for (const { sgemm: bytes } of setup) assert.equal(await sha256(bytes), files.sgemm);
+});
+
+test('the Safari workaround keeps every seed value and the module layout', () => {
+  // (func (param i32) (result i64) i64.load16_s offset=N, i64.const 0xffffffff, i64.and)
+  const module = offset => {
+    const code = [0, 0x20, 0, 0x32, 1, ...offset, 0x42, 0xff, 0xff, 0xff, 0xff, 0x0f, 0x83, 0x0b];
+    return Uint8Array.of(0, 0x61, 0x73, 0x6d, 1, 0, 0, 0, 1, 6, 1, 0x60, 1, 0x7f, 1, 0x7e, 3, 2, 1, 0, 5, 3, 1, 0, 1,
+      7, 9, 2, 1, 0x66, 0, 0, 1, 0x6d, 2, 0, 10, code.length + 2, 1, code.length, ...code).buffer;
+  };
+  for (const [encoded, offset] of [[[8], 8], [[0x88, 2], 264]]) {
+    const bytes = module(encoded), { byteLength } = bytes;
+    assert.equal(avoidSignedSeedLoads(bytes), 1);
+    assert.equal(avoidSignedSeedLoads(bytes), 0);
+    assert.equal(bytes.byteLength, byteLength);
+    const { f, m } = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+    for (const seed of [0, 1, 0x7fff, -0x8000, -2]) {
+      new DataView(m.buffer).setInt16(offset, seed, true);
+      assert.equal(f(0), BigInt.asUintN(32, BigInt(seed)));
+    }
+  }
+});
+
+test('the workaround changes exactly the reviewed sites in the pinned ONNX Runtime binary', async () => {
+  const path = createRequire(entry).resolve('onnxruntime-web');
+  const { buffer } = new Uint8Array(await readFile(new URL('ort-wasm-simd-threaded.jsep.wasm', pathToFileURL(path))));
+  assert.equal(await sha256(buffer), files.ortWasm);
+  assert.equal(avoidSignedSeedLoads(buffer), 86);
+  assert.equal(await sha256(buffer), 'a449010e2b1f4adf67e3f81771a35596e2052e37a2e4fac0a3c926cf2af8bfcb');
+  assert.ok(WebAssembly.validate(buffer));
 });

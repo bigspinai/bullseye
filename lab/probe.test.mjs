@@ -54,7 +54,7 @@ test('missing targets, incomplete windows, unusable samples and withdrawals stay
 
 test('Wave 6 identity covers weights, geometry and the runtime, not just layout', async () => {
   const model = await identity();
-  assert.equal(model.manifestSha256, 'b5280bf07c333594a540cacc5cacdf9fe4ffc0bc95b657120aa3925a5b2b8daa');
+  assert.equal(model.manifestSha256, 'acf1fca9ebde5f420176575b2f08d1821cc82c4b1521d4b01f9e0b96fdc98977');
   for (const section of ['files', 'kernels']) for (const key of Object.keys(recipe[section])) {
     const changed = structuredClone(recipe);
     changed[section][key] = '0'.repeat(64);

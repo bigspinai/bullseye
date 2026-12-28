@@ -26,7 +26,7 @@ export const calibrationContract = {
   blinkEar: 0.15, depthMm: [120, 2000], crop: [226, 446, 27, 257, 23, 253, 33, 263],
   files,
 } as const;
-export const recipe = { ...calibrationContract, version: '8', kernels } as const;
+export const recipe = { ...calibrationContract, version: '9', kernels } as const;
 
 export type Assets = { [K in keyof typeof files]: ArrayBuffer };
 
