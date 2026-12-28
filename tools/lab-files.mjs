@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { wrapLoader } from '../dist/inference/scripts.js';
 import { readArt, readModel } from './model-files.mjs';
 
 // Shared allowlist for Lab, the standalone export and the installer. Do not
@@ -9,7 +10,7 @@ import { readArt, readModel } from './model-files.mjs';
 export const sdkModules = [
   'index', 'version', 'gaze', 'lifecycle', 'capture/camera', 'capture/video',
   'tracker/open', 'tracker/session', 'tracker/protocol', 'tracker/processor', 'tracker/transport', 'tracker/worker', 'tracker/device', 'tracker/report',
-  'inference/assets', 'inference/lock', 'inference/model', 'inference/runtime', 'inference/engine', 'inference/operators', 'inference/wave6',
+  'inference/assets', 'inference/lock', 'inference/model', 'inference/runtime', 'inference/scripts', 'inference/engine', 'inference/operators', 'inference/wave6',
   'inference/simd', 'inference/network', 'inference/network-worker', 'inference/parallel', 'inference/rows', 'inference/row-worker', 'inference/ort',
   'geometry/index', 'geometry/head', 'geometry/eyes', 'geometry/math', 'geometry/projection', 'geometry/viewport',
   'calibration/types', 'calibration/activities', 'calibration/profile', 'calibration/fitting', 'benchmark/bank', 'benchmark/calibrators',
@@ -21,6 +22,15 @@ export async function browserFiles(integrations = false) {
   const modules = integrations ? [...sdkModules, 'benchmark/index', 'filters/index', 'filters/temporal', 'integrations/jspsych', 'integrations/saccade', 'integrations/dropin'] : sdkModules;
   for (const name of modules) result.set(`sdk/${name}.js`, await readFile(new URL(`../dist/${name}.js`, import.meta.url)));
   return result;
+}
+
+/** The runtime scripts as files, for extension pages: those may not run a blob. */
+export function runtimeFiles(models) {
+  return new Map([
+    ['sdk/runtime/vision.js', models.get('vision')],
+    ['sdk/runtime/loader.js', Buffer.concat(wrapLoader(models.get('loader')).map(part => Buffer.from(part)))],
+    ['sdk/runtime/ort.js', models.get('ort')],
+  ]);
 }
 
 // Serve only this explicit file set. Never point a static server at a checkout,

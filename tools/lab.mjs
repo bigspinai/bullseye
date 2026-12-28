@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { browserFiles, labFiles, materialize, serve } from './lab-files.mjs';
+import { browserFiles, labFiles, materialize, runtimeFiles, serve } from './lab-files.mjs';
 import { readModel, readNotices, verifyModel } from './model-files.mjs';
 import { sdkVersion } from '../dist/version.js';
 import { identity } from '../dist/inference/assets.js';
@@ -29,7 +29,10 @@ try {
     const models = await readModel();
     models.set(...await readNotices());
     const content = command === 'assets' ? models : await browserFiles(true);
-    if (command === 'web') for (const [name, bytes] of models) content.set(`model/${name}`, bytes);
+    if (command === 'web') {
+      for (const [name, bytes] of runtimeFiles(models)) content.set(name, bytes);
+      for (const [name, bytes] of models) content.set(`model/${name}`, bytes);
+    }
     await materialize(content, arg);
     console.log(`Prepared ${command === 'web' ? 'sdk/ and model/' : 'model files'} in ${arg}.`);
   } else if (command === 'lab') {

@@ -46,6 +46,9 @@ jobs:
       - name: Browser integrity and synthetic jsPsych trials
         if: matrix.node == 24
         run: pnpm run test:browser
+      - name: Real model on a Chrome extension page
+        if: matrix.node == 24
+        run: pnpm run test:extension
 
   examples:
     name: Real model on a fake camera (examples and integrations)

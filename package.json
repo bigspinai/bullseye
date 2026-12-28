@@ -43,6 +43,7 @@
     "test:integrations": "node tools/build.mjs && node tools/check-integrations.mjs",
     "test:adaptive": "node tools/build.mjs && node tools/check-adaptive.mjs",
     "test:browser": "node tools/build.mjs && node tools/check-browser.mjs",
+    "test:extension": "node tools/build.mjs && node tools/check-extension.mjs",
     "test:controlled": "node tools/build.mjs && node tools/controlled.mjs",
     "test:package": "bash tools/test-package.sh",
     "test:docs": "node tools/check-docs.mjs",
