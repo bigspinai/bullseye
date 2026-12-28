@@ -32,6 +32,18 @@ Use HTTPS or localhost, a visible tab, camera access, WebGL 2 and WebAssembly SI
 
 For [parallel CPU processing](inference.md), use `Cross-Origin-Opener-Policy: same-origin` on the page and `Cross-Origin-Embedder-Policy: require-corp` on the page and workers. Permit `worker-src 'self' blob:` for the verified runtime. Every worker compiles WebAssembly, so a Content Security Policy on the worker scripts, including `inference/row-worker.js`, must allow `'wasm-unsafe-eval'`. Check other embeds and popup flows before isolating a shared app. Non-isolated pages use one CPU thread. Even [page mode](adaptive.md#browser-paths) needs permission to execute the verified blob scripts and WASM. Never weaken another application's sandbox. The [loopback server](../tools/lab-files.mjs) is a reference for headers. Static exports cannot set headers themselves.
 
+## Chrome extensions
+
+Export with `bullseye web` into the extension's folder and pass `assets: '/bullseye/model/'` to `openTracker` on one of the extension's own pages. Manifest V3 does not run scripts from `blob:` addresses, so extension pages use the copies in `sdk/runtime/`. Each must match the verified bytes or it does not run. In the manifest:
+
+```json
+"cross_origin_embedder_policy": { "value": "require-corp" },
+"cross_origin_opener_policy": { "value": "same-origin" },
+"content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'" }
+```
+
+The two cross-origin entries allow parallel CPU processing. The page must stay visible, as anywhere else. Content scripts are not supported: they run under the web page's rules.
+
 ## Model files and failure checks
 
 The flat filenames are part of the hosting contract:

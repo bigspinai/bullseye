@@ -2,6 +2,7 @@ import type { Assets } from './assets.js';
 import { features } from '../geometry/index.js';
 import { avoidSignedSeedLoads } from './ort.js';
 import { frozenHeads } from './parallel.js';
+import { scriptUrl, wrapLoader } from './scripts.js';
 
 // Small, private boundary to the exact browser runtimes in the recipe. Do not
 // expose vendor types, model inputs or the training API through the SDK.
@@ -64,11 +65,7 @@ export function localCanvas(): HTMLCanvasElement | OffscreenCanvas {
 /** Execute only verified bytes, including in a browser that forbids workers. */
 export async function loadDetector(bytes: Assets) {
   const urls: string[] = [];
-  function blob(parts: BlobPart[], type = 'text/javascript') {
-    const url = URL.createObjectURL(new Blob(parts, { type }));
-    urls.push(url);
-    return url;
-  }
+  const track = (url: string) => { urls.push(url); return url; };
   const canvas = localCanvas();
   const gl = canvas.getContext('webgl2');
   if (!gl || !('getExtension' in gl)) throw new Error('MediaPipe needs WebGL 2. Enable graphics acceleration in your browser.');
@@ -77,13 +74,14 @@ export async function loadDetector(bytes: Assets) {
   // overwrite another application’s active Emscripten loader on the page.
   const globals = self as typeof self & { Module?: unknown; ModuleFactory?: unknown };
   if (inline && (globals.Module || globals.ModuleFactory)) throw new Error('Another runtime owns the page loader. Use an isolated BullsEye page.');
-  const loader = blob(['(function(){const custom_dbg = console.warn.bind(console);\n', bytes.loader, '\nself.ModuleFactory = ModuleFactory;})();']);
+  let loader: string | undefined;
   try {
-    const vision = await import(/* @vite-ignore */ blob([bytes.vision])) as {
+    loader = track(await scriptUrl('loader', wrapLoader(bytes.loader)));
+    const vision = await import(/* @vite-ignore */ track(await scriptUrl('vision', [bytes.vision]))) as {
       FaceLandmarker: { createFromOptions(files: object, config: object): Promise<Landmarker> };
     };
     const detector = await vision.FaceLandmarker.createFromOptions({
-      wasmLoaderPath: loader, wasmBinaryPath: blob([bytes.visionWasm], 'application/wasm'),
+      wasmLoaderPath: loader, wasmBinaryPath: track(URL.createObjectURL(new Blob([bytes.visionWasm], { type: 'application/wasm' }))),
     }, {
       baseOptions: { modelAssetBuffer: new Uint8Array(bytes.landmarker), delegate: 'CPU' },
       canvas, runningMode: 'VIDEO', numFaces: 1,
@@ -99,7 +97,7 @@ export async function loadDetector(bytes: Assets) {
 
 export type NetworkBytes = Pick<Assets, 'ort' | 'ortWasm' | 'cnn' | 'layout' | 'heads' | 'sgemm'>;
 export async function loadNetwork(bytes: NetworkBytes, accelerator: Accelerator, cpuThreads: number) {
-  const url = URL.createObjectURL(new Blob([bytes.ort], { type: 'text/javascript' }));
+  const url = await scriptUrl('ort', [bytes.ort]);
   let session: Awaited<ReturnType<Ort['InferenceSession']['create']>> | undefined;
   let projections: Awaited<ReturnType<typeof frozenHeads>> | undefined;
   try {

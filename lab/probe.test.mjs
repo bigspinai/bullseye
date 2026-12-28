@@ -54,7 +54,7 @@ test('missing targets, incomplete windows, unusable samples and withdrawals stay
 
 test('Wave 6 identity covers weights, geometry and the runtime, not just layout', async () => {
   const model = await identity();
-  assert.equal(model.manifestSha256, 'acf1fca9ebde5f420176575b2f08d1821cc82c4b1521d4b01f9e0b96fdc98977');
+  assert.equal(model.manifestSha256, '6076bfc5ffdb1d31f4de9acbf55fe0a9ccefde5e41531539e4d39931fb2179cb');
   for (const section of ['files', 'kernels']) for (const key of Object.keys(recipe[section])) {
     const changed = structuredClone(recipe);
     changed[section][key] = '0'.repeat(64);
@@ -68,6 +68,14 @@ test('model assets require a same-origin directory', () => {
   for (const url of ['//other.example/', 'http://example.org/', 'file:///models/', 'https://a@example.org/', 'folder', 'models/?x', 'models/#y']) {
     assert.throws(() => assetRoot(url, here));
   }
+});
+
+test('an extension page may use only the model inside its own extension', () => {
+  const page = 'chrome-extension://abcdefghijklmnop/tracker.html';
+  assert.equal(assetRoot('/bullseye/model/', page), 'chrome-extension://abcdefghijklmnop/bullseye/model/');
+  for (const url of ['chrome-extension://ponmlkjihgfedcba/model/', 'https://example.org/model/', 'model/?x']) assert.throws(() => assetRoot(url, page));
+  // Nor may a web page reach into an extension.
+  assert.throws(() => assetRoot('chrome-extension://abcdefghijklmnop/model/', 'https://example.org/'));
 });
 
 test('axis-specific display conversion subtracts the viewport origin and preserves outliers', () => {

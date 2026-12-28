@@ -43,10 +43,11 @@ export async function identity(): Promise<ModelIdentity> {
 }
 
 export function assetRoot(base: string | URL, location: string, assetOrigin?: string): string {
-  const url = new URL(base, location);
-  const allowed = assetOrigin === undefined ? url.origin === new URL(location).origin
+  const url = new URL(base, location), page = new URL(location);
+  // Some URL implementations give every extension the origin 'null'. Compare the parts instead.
+  const allowed = assetOrigin === undefined ? url.protocol === page.protocol && url.host === page.host
     : url.protocol === 'https:' && url.origin === assetOrigin;
-  if (!allowed || !/^https?:$/.test(url.protocol) || url.username || url.password ||
+  if (!allowed || !/^(https?|chrome-extension):$/.test(url.protocol) || url.username || url.password ||
       !url.pathname.endsWith('/') || url.search || url.hash) {
     throw new TypeError('Use a model directory on the expected origin ending in /');
   }
