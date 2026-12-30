@@ -48,17 +48,25 @@ const trackerFilesInPreview = (): Plugin => ({
 });
 
 /**
- * The built code carries two libraries, minified. Their licences ask that the notice travels with
- * every copy, so the build writes them beside the code. A package that ships no licence file of
- * its own (MediaPipe's) gets the standard text for the licence it names, from tools/licenses/.
+ * The built code carries other people's libraries, minified. Their licences ask that the notice
+ * travels with every copy, so the build writes one for each package that has code in it, including
+ * those a library brings along. A package that ships no licence file of its own (MediaPipe's) gets
+ * the standard text for the licence it names, from tools/licenses/.
  */
-const BUNDLED = ['three', '@mediapipe/tasks-vision'];
+const packageFolder = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//;
 const thirdPartyLicences = (): Plugin => ({
   name: 'third-party-licences',
-  generateBundle() {
-    const source = BUNDLED.map(name => {
-      const folder = join(examples, 'node_modules', name);
-      const { version, license } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as { version: string; license: string };
+  generateBundle(_options, bundle) {
+    const folders = new Set<string>();
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type !== 'chunk') continue;
+      for (const [id, { renderedLength }] of Object.entries(chunk.modules)) {
+        const folder = packageFolder.exec(id)?.[1];
+        if (folder && renderedLength > 0) folders.add(folder);
+      }
+    }
+    const packages = [...folders].map(folder => ({ folder, ...JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as { name: string; version: string; license: string } }));
+    const source = packages.sort((a, b) => (a.name < b.name ? -1 : 1)).map(({ folder, name, version, license }) => {
       const text = [...['LICENSE', 'LICENSE.md', 'LICENSE.txt'].map(file => join(folder, file)), join(app, 'tools', 'licenses', `${license}.txt`)].find(existsSync);
       if (!text) throw new Error(`No licence text to ship with the demos for ${name} (${license}).`);
       return `${name} ${version} (${license})\n\n${readFileSync(text, 'utf8').trim()}\n`;
@@ -74,7 +82,7 @@ export default defineConfig(({ command }) => ({
   // The build is the site alone: index.html and assets/. The tracker's files are not copied into
   // it, because the built site ships in the npm package, which already holds the model once.
   publicDir: command === 'build' ? false : 'public',
-  // The film's chunk carries three.js, about 630 kB; it loads only when the film is opened.
+  // The film's chunk carries three.js, about 630 kB, and Two Ways In's carries PixiJS; each loads only when its demo is opened.
   // The package ships the built site at gallery/dist/; hosts read it from there.
   build: { outDir: join(examples, '..', 'gallery', 'dist'), emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 700 },
   plugins: [trackerFilesInPreview(), thirdPartyLicences()],

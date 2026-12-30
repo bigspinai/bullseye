@@ -13,7 +13,7 @@ corepack pnpm install --frozen-lockfile --ignore-scripts
 corepack pnpm demos
 ```
 
-Open `http://localhost:5173/#/skate`, allow the camera, calibrate, and play. It shares a page with two other demos. That page's [README](https://github.com/bigspinai/bullseye/blob/main/examples/_demo-app/README.md) describes how they share one calibration.
+Open `http://localhost:5173/#/skate`, allow the camera, calibrate, and play. It shares a page with three other demos. That page's [README](https://github.com/bigspinai/bullseye/blob/main/examples/_demo-app/README.md) describes how they share one calibration.
 
 ## How the code is split
 
@@ -29,7 +29,7 @@ This split is the main idea to take away. Your game should take a screen positio
 
 ## The six steps
 
-These are the calls a gaze-steered game needs, in the order a session uses them, each as a small function you can copy into a file of your own. The page makes the same calls in `camera-tracker.ts`, wrapped so that three demos can share one camera and one calibration.
+These are the calls a gaze-steered game needs, in the order a session uses them, each as a small function you can copy into a file of your own. The page makes the same calls in `camera-tracker.ts`, wrapped so that four demos can share one camera and one calibration.
 
 ### 1. Open the camera
 

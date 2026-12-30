@@ -24,7 +24,7 @@ for (const name of await readdir(root, { recursive: true })) {
   if (info.isDirectory() || name.startsWith('models/')) continue;
   assert.ok(info.isFile(), `Unexpected link or special file: ${name}`);
   assert.ok(/^(?:dist\/[\w/-]+(?:\.d\.ts|\.js)|integrations\/dropin\/[\w/-]+\.js|lab\/[\w-]+\.(?:css|html|mjs)|tools\/(?:lab|model-files|lab-files|pilot)\.mjs|docs\/(?:guides\/)?[\w-]+\.md|docs\/recipes\/[\w-]+\.ts|gallery\/dist\/index\.html|gallery\/dist\/assets\/[\w-]+\.(?:js|css)|gallery\/dist\/assets\/third-party-licenses\.txt|package\.json|README\.md|CHANGELOG\.md|THIRD_PARTY_LICENSES\.md|LICENSE)$/.test(name), `Unexpected file in package: ${name}`);
-  // The built gallery is the one bundled thing here: its film chunk carries three.js.
+  // The built gallery is the one bundled thing here: its chunks carry three.js and PixiJS.
   assert.ok(info.size < (name.startsWith('gallery/dist/assets/') ? 1_000_000 : 250_000), `Unexpected large file: ${name}`);
   const source = await readFile(resolve(root, name), 'utf8');
   assert.doesNotMatch(source, /\/mnt\/(?:fast|bulk)\/|\/(?:home|Users)\/[\w-]+\/|#k=[A-Za-z0-9_-]{22}|BULLSEYE_REFERENCE/);
@@ -62,8 +62,8 @@ const galleryPage = contents.get('gallery/dist/index.html');
 assert.ok(galleryPage, 'Missing the built gallery: gallery/dist/index.html');
 const galleryFiles = [...galleryPage.matchAll(/(?:src|href)="([^"]+)"/g)].map(([, address]) => address).filter(address => !address.startsWith('data:'));
 assert.ok(galleryFiles.length >= 2, 'The built gallery page names no script or stylesheet');
-// Its minified code carries three.js and MediaPipe's JavaScript; their notices must travel with it.
-for (const notice of ['three.js authors', 'Apache License']) assert.ok(contents.get('gallery/dist/assets/third-party-licenses.txt')?.includes(notice), `The built gallery is missing a licence notice: ${notice}`);
+// Its minified code carries three.js, PixiJS with the packages it uses, and MediaPipe's JavaScript; their notices must travel with it.
+for (const notice of ['three.js authors', 'pixi.js 8', 'earcut 3', 'Apache License']) assert.ok(contents.get('gallery/dist/assets/third-party-licenses.txt')?.includes(notice), `The built gallery is missing a licence notice: ${notice}`);
 for (const address of galleryFiles) {
   assert.match(address, /^\.\/assets\//, `The built gallery must use relative addresses: ${address}`);
   assert.ok(contents.has(posix.join('gallery/dist', address)), `The built gallery page names a missing file: ${address}`);
