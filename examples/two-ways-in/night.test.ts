@@ -441,6 +441,20 @@ describe('the same night twice', () => {
     expect(again.t).toBe(r.night.t);
     expect(again.snapshot()).toEqual(r.night.snapshot());
   });
+  it.each([200, 330, 500])('runs in real time on a computer where every frame takes %i ms', frame => {
+    const night = new Night(options({ headNeedsOpenEyes: true }));
+    let head = 0, gaze = 0, now = frame;
+    for (; now <= 9000; now += frame) {
+      // Head positions four times a second, 250 ms old on arrival, and gaze three times, 400 ms old.
+      for (; head + 500 <= now; night.onHead({ t: head }, now)) head += 250;
+      for (; gaze + 730 <= now; night.onGaze({ ...middle(BOT_ZONES.door), t: gaze, state: 'calibrated' }, now)) gaze += 330;
+      night.update(now);
+    }
+    expect(night.t).toBeGreaterThan(6);
+    expect(night.log.pauses.length).toBeLessThan(2);
+    expect(night.snapshot().lost).toBeNull();
+    expect(Night.replay(night.options, night.inputs, now - frame).snapshot()).toEqual(night.snapshot());
+  });
   it('is over in the 45 seconds the title promises', () => expect(NIGHT_S).toBe(45));
 });
 

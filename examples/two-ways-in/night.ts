@@ -11,7 +11,7 @@
 //  - Nobody gets in without 2.5 s at the edge first (fingers round the frame, palms on the glass).
 //  - A reading still on its way can save you: an entry waits for one taken after the moment it happened.
 //  - When your face is lost, the night stops and goes back to the moment it was last seen.
-import { seededRandom } from '../_demo-app/shared/filters';
+import { median, seededRandom } from '../_demo-app/shared/filters';
 import type { BlinkEvent, EyesMoved, GazeGap, GazeSample, HeadPose } from '../_demo-app/shared/tracker-adapter';
 import { Presence, type Lost } from './presence';
 import {
@@ -100,7 +100,7 @@ export interface NightLog {
 type Input =
   | ({ k: 'gaze' } & Pick<GazeSample, 'x' | 'y' | 't' | 'state'>)
   | ({ k: 'gap' } & GazeGap) | ({ k: 'blink' } & BlinkEvent) | { k: 'head'; t: number } | ({ k: 'moved' } & EyesMoved)
-  | { k: 'zones'; zones: Zones; accuracyPx: number } | { k: 'stall'; ms: number };
+  | { k: 'zones'; zones: Zones; accuracyPx: number } | { k: 'stall'; ms: number } | { k: 'frame'; ms: number };
 export type LoggedInput = Input & { at: number };
 
 /** Where everyone stands as the night begins, what is being watched, and how far each ring has closed. */
@@ -165,6 +165,8 @@ export class Night {
   private readonly presence: Presence;
   private readonly beings: Record<Side, Being>;
   private clock: number;
+  /** The latest waits between two updates, ms. */
+  private readonly frames: number[] = [];
   private queue: LoggedInput[] = [];
   private told: Told[] = [];
   private look: Side | null = null;
@@ -240,13 +242,25 @@ export class Night {
   }
 
   update(now: number): void {
-    if (now - this.clock > STALL_MS) {
-      // Ahead of the readings that came in during the gap, or the clock would play through it to reach them.
-      const stall: LoggedInput = { k: 'stall', ms: Math.floor((now - this.clock - STEP_MS * 2) / STEP_MS) * STEP_MS, at: this.clock + STEP_MS / 2 };
-      this.inputs.splice(this.inputs.length - this.queue.length, 0, stall);
-      this.queue.unshift(stall);
+    const wait = now - this.clock;
+    this.frames.push(wait);
+    if (this.frames.length > 9) this.frames.shift();
+    const usual = this.frames.length < 5 ? 0 : median(this.frames);
+    // To the nearest 50 ms, so that it is noted once and not at every frame.
+    const slow = usual > 100 ? Math.round(usual / 50) * 50 : 0;
+    if (slow !== this.presence.frameMs) this.ahead({ k: 'frame', ms: slow });
+    // Only a wait far longer than usual is a gap. On a computer where every frame is slow, the night still has to run.
+    if (wait > Math.max(STALL_MS, 3 * usual)) {
+      this.ahead({ k: 'stall', ms: Math.floor((wait - STEP_MS * 2) / STEP_MS) * STEP_MS });
     }
     this.advanceTo(now);
+  }
+
+  /** Taken before the readings that came in since the last update: after them, the clock would play through a gap to reach them. */
+  private ahead(input: Input): void {
+    const entry = { ...input, at: this.clock + STEP_MS / 2 };
+    this.inputs.splice(this.inputs.length - this.queue.length, 0, entry);
+    this.queue.unshift(entry);
   }
 
   private advanceTo(now: number): void {
@@ -275,6 +289,7 @@ export class Night {
           b.closedAt += e.ms;
         }
         break;
+      case 'frame': this.presence.frameMs = e.ms; break;
       case 'head': this.presence.onHead(e); break;
       case 'gap': this.presence.onGap(e); break;
       case 'moved':

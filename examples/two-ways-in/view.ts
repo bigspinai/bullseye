@@ -520,8 +520,10 @@ export async function createView(host: HTMLElement, options: { level: Level }): 
       fps = (frames * 1000) / measured;
       slow = fps < 42 ? slow + 1 : 0;
       frames = measured = 0;
-      if (slow >= 2 && app.renderer.resolution > 0.8) {
-        app.renderer.resolution = Math.max(0.75, app.renderer.resolution * 0.75);
+      // Drawing without a graphics chip takes the processor from the tracker too, so there the picture goes much coarser.
+      const [least, by] = fps < 20 ? [0.35, 0.5] : [0.75, 0.75];
+      if (slow >= 2 && app.renderer.resolution > least) {
+        app.renderer.resolution = Math.max(least, app.renderer.resolution * by);
         app.renderer.resize(innerWidth, innerHeight);
         slow = 0;
       }

@@ -45,6 +45,8 @@ export class Presence {
   /** When the eyes were last known to be there, set at the moment they are called lost. */
   lostFrom = 0;
 
+  /** The usual wait between two updates where that is long, ms: what was captured since the last one has not been seen yet. */
+  frameMs = 0;
   /** Readings since the closure began that need open eyes. */
   private openSigns = 0;
 
@@ -157,7 +159,7 @@ export class Presence {
   /** How long silence is normal with the eyes open: a fixed time would call every wait on a slow computer a lost face. */
   private patience(): number {
     if (this.headWaits.length < 3) return SILENT_SHUT_MS;
-    return Math.min(SILENT_SHUT_MS, Math.max(LOST_MS, 2.5 * median(this.headWaits)));
+    return Math.min(SILENT_SHUT_MS, Math.max(LOST_MS, 2.5 * median(this.headWaits)) + this.frameMs);
   }
 
   private judge(now: number): Lost {
