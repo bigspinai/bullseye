@@ -1,6 +1,6 @@
 {
   "name": "@bigspinai/bullseye",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "type": "module",
   "description": "On-device browser eye tracking with calibration, validation and live or deferred trials.",
   "license": "MIT",
