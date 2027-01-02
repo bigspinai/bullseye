@@ -3,7 +3,7 @@
 Everything runs in the browser; no video is recorded or uploaded. There are two kinds:
 
 - **Plain pages**: HTML and JavaScript with no build step, to copy into a study or a site.
-- **Demos**: three TypeScript demos on one page that share one calibration, so a visitor sets up once and can try them all.
+- **Demos**: four TypeScript demos on one page that share one calibration, so a visitor sets up once and can try them all.
 
 The source lives in the repository only.
 
@@ -37,6 +37,7 @@ For the demos, open `http://localhost:5173/`. For the plain pages, open the prin
 | [Look Where You're Going](look-where-youre-going/) | Live gaze as a game controller: a skate game you steer with your eyes. |
 | [The Shy Thing](shy-thing/) | A creature that hides when you look at it and comes out when you look away. |
 | [Director's Cut](directors-cut/) | A short film you direct while it plays: each time you blink, the camera cuts to whatever you were looking at. |
+| [Two Ways In](two-ways-in/) | A 45-second horror game: telling which of two areas you are looking at, and asking for a steady look before anything happens. |
 
 Their shared page, calibration and tests are in [`_demo-app/`](_demo-app/), which also explains how to add a demo or host them.
 

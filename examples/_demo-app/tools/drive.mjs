@@ -8,6 +8,7 @@
 //   pnpm drive shy-moments    close-ups of each behaviour, laid out on one sheet
 //   pnpm drive directors-cut  watch the whole film, check the cut list and the end screen
 //   pnpm drive directors-chair  the same film with the controls showing, looking up for the wide shot, and the screening
+//   pnpm drive two-ways-in    the opening, the display, both endings, the sound and a whole night (TWI_PART=opening,hud runs some parts)
 //   pnpm drive skate          the speed check, gaze and keyboard play, a wipeout and its replay
 //   pnpm drive camera-still   the real model and camera path on a still photo (needs FACE_STILL)
 //

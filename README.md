@@ -64,10 +64,11 @@ Each README below starts with a complete page you can copy into your own project
 | Record where someone looks on a picture, and draw the path | `record()` | [Find the Turkey](https://github.com/bigspinai/bullseye/tree/main/examples/find-the-turkey) |
 | Steer a game with gaze | `onGaze()` | [Look Where You're Going](https://github.com/bigspinai/bullseye/tree/main/examples/look-where-youre-going) |
 | React when something is looked at, or not | `onGaze()` and the measured accuracy | [The Shy Thing](https://github.com/bigspinai/bullseye/tree/main/examples/shy-thing) |
+| Tell which of two areas someone is looking at, and wait for a steady look | `onGaze()` and the measured accuracy | [Two Ways In](https://github.com/bigspinai/bullseye/tree/main/examples/two-ways-in) |
 | React to blinks | `onSignal()` | [Director's Cut](https://github.com/bigspinai/bullseye/tree/main/examples/directors-cut) |
 | Run a jsPsych study with a CSV download | the jsPsych kit | [Template](https://github.com/bigspinai/bullseye/tree/main/examples/_template) |
 
-From a source checkout, `corepack pnpm examples` serves Find the Turkey and the template, which are plain HTML and JavaScript. `corepack pnpm demos` serves the other three, which are TypeScript and share one page and one calibration.
+From a source checkout, `corepack pnpm examples` serves Find the Turkey and the template, which are plain HTML and JavaScript. `corepack pnpm demos` serves the other four, which are TypeScript and share one page and one calibration.
 
 The npm package includes the built demos at `gallery/dist/`, so your site can [host them](https://github.com/bigspinai/bullseye/tree/main/examples/_demo-app#host-it).
 

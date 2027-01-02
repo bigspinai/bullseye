@@ -85,7 +85,7 @@ export default async function hostHome({ page, base, fail }) {
   home = '/';
   await page.goto(`${base}/?sim=1#/`);
   const cards = await page.locator('.demo-card').count();
-  if (cards !== 3) fail(`bullseye-home naming this page: expected its list of three demos, found ${cards}`);
+  if (cards !== 4) fail(`bullseye-home naming this page: expected its list of four demos, found ${cards}`);
   if ((await page.locator('.stage-back').getAttribute('href')) !== '#/') fail('bullseye-home naming this page: "Back to demos" should go to its list');
   console.log('bullseye-home naming this page itself: the page keeps its own list');
 }

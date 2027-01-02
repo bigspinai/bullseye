@@ -14,6 +14,6 @@
     "allowJs": true,
     "noEmit": true
   },
-  "include": [".", "../look-where-youre-going", "../shy-thing", "../directors-cut"],
+  "include": [".", "../look-where-youre-going", "../shy-thing", "../directors-cut", "../two-ways-in"],
   "exclude": ["public", "artifacts", "tools"]
 }

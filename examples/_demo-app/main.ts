@@ -25,6 +25,8 @@ const demos: Entry[] = [
     needs: 'Eyes', load: () => import('../shy-thing').then(m => m.shyThing) },
   { id: 'directors-cut', title: 'Director’s Cut', blurb: 'A short film that you direct while it plays. Each time you blink, the camera cuts to whatever you were looking at.',
     needs: 'Eyes and blinks', load: () => import('../directors-cut').then(m => m.directorsCut) },
+  { id: 'two-ways-in', title: 'Two Ways In', blurb: 'A 45-second horror game. Whatever you watch can’t come closer. Whatever you don’t, does.',
+    needs: 'Eyes and blinks', load: () => import('../two-ways-in').then(m => m.twoWaysIn) },
 ];
 
 let mounted: MountedDemo | null = null;

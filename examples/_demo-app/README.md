@@ -1,6 +1,6 @@
 # The demos' page
 
-The page behind three of the [examples](../README.md). On its own, it lists them and they share one camera session, so a visitor calibrates once and can then try every demo.
+The page behind four of the [examples](../README.md). On its own, it lists them and they share one camera session, so a visitor calibrates once and can then try every demo.
 
 The source is in the repository only. The built site ships in the npm package, so a site that installs BullsEye can host the demos too: see [Host it](#host-it). For a standalone page to copy into a study, start from the [template](../_template/).
 
@@ -9,6 +9,7 @@ The source is in the repository only. The built site ships in the npm package, s
 | [Look Where You're Going](../look-where-youre-going/) (`#/skate`) | A skate game. The skater goes where you look, so staring at a cone steers you into it. | Gaze, or the arrow keys |
 | [The Shy Thing](../shy-thing/) (`#/shy-thing`) | A small creature that hides when you look at it and comes out when you look away. It can be fed, and it remembers you. | Gaze, blinks |
 | [Director's Cut](../directors-cut/) (`#/directors-cut`) | A short film, "The Last One", that you direct while it plays. Each time you blink, the camera cuts to whatever you were looking at. At the end it plays your film back. | Gaze, blinks |
+| [Two Ways In](../two-ways-in/) (`#/two-ways-in`) | A 45-second horror game. Two figures come for you, one through the door and one at the window. Whatever you watch can't come closer, a steady look drives it back, and every blink brings both a step nearer. | Gaze, blinks |
 
 Everything runs in the browser. The video is never recorded or sent anywhere, and the page makes no network requests beyond its own files. Two things are kept in the browser's storage: the skate game's best score and how much the Shy Thing trusts you.
 
@@ -78,19 +79,19 @@ corepack pnpm run test:demos
 
 This type-checks, runs the unit tests, builds the site and drives it in headless Chromium on the simulator (`tools/scenarios/demos.mjs`): one setup, then each demo starts with gaze and without asking again. Two more runs check that every way out of setup turns the camera off (`camera-off.mjs`), and that with `bullseye-home` set the host's page is the only list and leaving for it turns the camera off (`host-home.mjs`). With `BULLSEYE_ASTRONAUT` set to the astronaut still (see [the controlled browser checks](../../docs/release.md#controlled-browser-checks)) it also runs the real model and camera path on that photo.
 
-Longer runs, one per demo, are in [`tools/drive.mjs`](tools/drive.mjs). From `examples/`, `node _demo-app/tools/check.mjs skate directors-cut shy` serves the built site and runs them.
+Longer runs, one per demo, are in [`tools/drive.mjs`](tools/drive.mjs). From `examples/`, `node _demo-app/tools/check.mjs skate directors-cut shy two-ways-in` serves the built site and runs them.
 
 The simulator and a still photo show that the code runs. Neither shows how a demo feels to a person in front of a camera. Try each one on a webcam before changing a radius or a timing.
 
 ## Host it
 
-The built site is `gallery/dist/` at the repository root: `index.html` and `assets/`, under 1 MB, with relative addresses so it works from any folder. It holds none of the tracker's files. `corepack pnpm --dir examples run build` writes it, and every release of the npm package ships it at `node_modules/@bigspinai/bullseye/gallery/dist/`.
+The built site is `gallery/dist/` at the repository root: `index.html` and `assets/`, about 1.5 MB, with relative addresses so it works from any folder. A visitor downloads a demo's code only when they open it. It holds none of the tracker's files. `corepack pnpm --dir examples run build` writes it, and every release of the npm package ships it at `node_modules/@bigspinai/bullseye/gallery/dist/`.
 
 To host it:
 
 1. Serve `gallery/dist/` at an address that ends in `/`, so the page's relative addresses resolve. A host that serves the page at an address without the slash rewrites `./assets/` in `index.html` to the folder's full path.
 2. Give it the tracker's files, the folder `bullseye web` writes. Either put that folder beside `index.html` as `bullseye/`, or, when the host already serves it somewhere, add `<meta name="bullseye-files" content="/that/folder/">` to the page's head.
-3. If your site lists the demos on a page of its own, add `<meta name="bullseye-home" content="/demos">` with that page's address, and link each demo from there (`#/skate`, `#/shy-thing`, `#/directors-cut`). Your page is then the only list a visitor sees: "Back to demos" always goes to it, which ends the session and turns the camera off, and so does opening this page without a demo in the address. Each demo then does its own setup. Without the tag, the page shows its own list and keeps one calibration for all three demos.
+3. If your site lists the demos on a page of its own, add `<meta name="bullseye-home" content="/demos">` with that page's address, and link each demo from there (`#/skate`, `#/shy-thing`, `#/directors-cut`, `#/two-ways-in`). Your page is then the only list a visitor sees: "Back to demos" always goes to it, which ends the session and turns the camera off, and so does opening this page without a demo in the address. Each demo then does its own setup. Without the tag, the page shows its own list and keeps one calibration for all four demos.
 
 The page also needs:
 

@@ -7,7 +7,7 @@ export default async function demos({ page, base, shot, sleep, fail }) {
   await page.goto(`${base}/?debug=1#/`);
   const cards = await page.locator('.demo-card h2').allTextContents();
   console.log(`page lists: ${cards.join(' · ')}`);
-  if (cards.length !== 3) fail(`expected three demos, found ${cards.length}`);
+  if (cards.length !== 4) fail(`expected four demos, found ${cards.length}`);
   const status = () => page.locator('.status').textContent();
   if (!(await status()).includes('Nothing is running')) fail('the page should start with nothing running');
   await shot('home');
@@ -49,7 +49,17 @@ export default async function demos({ page, base, shot, sleep, fail }) {
   const skate = await page.evaluate(() => window.__skate?.state());
   if (!skate?.gaze) fail('the skate game should start with gaze on a calibrated session');
   await shot('skate');
-  console.log('one setup, then The Shy Thing, Director’s Cut and the skate game each started with gaze and without asking again');
+
+  // Two Ways In: the same, as far as its title page, which has the content note on it.
+  await page.getByRole('link', { name: 'Back to demos' }).click();
+  await page.locator('.demo-card', { hasText: 'Two Ways In' }).click();
+  await page.waitForFunction(() => window.__twi?.view(), null, { timeout: 30000 }).catch(() => fail('Two Ways In did not mount on the running session'));
+  if (await page.getByRole('button', { name: 'Play', exact: true }).count()) fail('Two Ways In asked to set up again');
+  if (!(await page.locator('.twi-card').textContent()).includes('Content note')) fail('the title page of Two Ways In should carry its content note');
+  await shot('two-ways-in');
+  await page.getByRole('button', { name: 'Skip the opening' }).click();
+  await page.waitForFunction(() => window.__twi.mode() === 'night' && window.__twi.night().snapshot().t > 1, null, { timeout: 15000 }).catch(() => fail('the night did not run'));
+  console.log('one setup, then The Shy Thing, Director’s Cut, the skate game and Two Ways In each started with gaze and without asking again');
 
   // Stop ends the session for the whole page.
   await page.getByRole('button', { name: /^Stop/ }).click();

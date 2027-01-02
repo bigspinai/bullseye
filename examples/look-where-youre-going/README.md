@@ -157,7 +157,7 @@ Open `http://localhost:5173/#/skate`. To use the mouse instead of a camera, open
 
 ### Reading the demo's code
 
-The demo shares one page and one calibration with two others, so its code does not call BullsEye directly. Its `tracker` is a wrapper from [`_demo-app/`](../_demo-app/), with different names:
+The demo shares one page and one calibration with three others, so its code does not call BullsEye directly. Its `tracker` is a wrapper from [`_demo-app/`](../_demo-app/), with different names:
 
 | In this folder | In BullsEye |
 | --- | --- |

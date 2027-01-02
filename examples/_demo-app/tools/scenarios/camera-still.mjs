@@ -49,7 +49,19 @@ export default async function cameraStill({ page, base, out, sleep, fail }) {
     await shot(id);
   }
 
+  // Two Ways In: the night has to run on real readings, with none of the simulator's own controls showing.
+  await page.evaluate(() => { location.hash = '#/two-ways-in'; });
+  await page.waitForFunction(() => window.__twi?.view(), null, { timeout: 30000 }).catch(() => fail('two-ways-in did not mount on the running camera session'));
+  if (await page.getByRole('button', { name: 'Play', exact: true }).count()) fail('two-ways-in asked for the camera again');
+  await page.getByRole('button', { name: 'Skip the opening' }).click();
+  await page.waitForFunction(() => window.__twi.mode() !== 'title' && window.__twi.night().snapshot().t > 2, null, { timeout: 60000 }).catch(() => fail('the night did not run on the camera session'));
+  if (await page.locator('.twi-strain').isVisible()) fail('two-ways-in shows the simulator controls on a camera');
+  console.log('two-ways-in: mounted without asking again · the night runs');
+  await shot('two-ways-in');
+
   // The skate game's speed check, on real tracker readings.
+  await page.evaluate(() => { location.hash = '#/skate'; });
+  await page.waitForFunction(() => window.__skate, null, { timeout: 20000 });
   await page.getByRole('button', { name: 'Start' }).click();
   await page.getByRole('heading', { name: /Ready to skate|Live tracking is slow/ }).waitFor({ timeout: 15000 });
   const speed = (await page.evaluate(() => window.__skate.state())).speed;
